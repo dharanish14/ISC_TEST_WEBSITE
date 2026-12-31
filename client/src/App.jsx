@@ -8,7 +8,7 @@ import {
   ShieldCheck, LayoutDashboard, Users, KeyRound, ChartNoAxesCombined,
   Settings2, Search, Plus, Download, Bell, ChevronDown, ChevronLeft,
   ChevronRight, MapPin, Pencil, Trash2, X, BriefcaseBusiness, Building2,
-  RefreshCw, Menu, Check, Database, UserRound, Sun, Moon, ArrowUpRight,
+  RefreshCw, Menu, Check, Copy, Database, UserRound, Sun, Moon, ArrowUpRight,
   Sparkles, SlidersHorizontal, Activity, Mail, MoreHorizontal, LogOut
 } from 'lucide-react';
 
