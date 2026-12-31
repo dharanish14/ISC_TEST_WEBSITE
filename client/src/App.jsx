@@ -135,7 +135,7 @@ function App() {
     const timer = setTimeout(load, 180);
     return () => clearTimeout(timer);
   }, [search, dep, status, page, auth]);
-  useEffect(() => { if (auth?.role === 'admin' && tab === 'Admin') loadAdminData(); }, [auth, tab]);
+  useEffect(() => { if (auth?.role === 'admin' && (tab === 'Admin' || tab === 'Activity log')) loadAdminData(); }, [auth, tab]);
 
   useEffect(() => {
     localStorage.setItem('northstar-theme', theme);
