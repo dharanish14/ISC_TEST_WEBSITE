@@ -37,6 +37,12 @@ function App() {
   const [loginPass, setLoginPass] = useState('');
   const [loginError, setLoginError] = useState('');
   const [loginBusy, setLoginBusy] = useState(false);
+  const [authMode, setAuthMode] = useState('login');
+  const [registerForm, setRegisterForm] = useState({ fullName: '', username: '', email: '', password: '' });
+  const [registerMessage, setRegisterMessage] = useState('');
+  const [accountPassword, setAccountPassword] = useState({ currentPassword: '', newPassword: '' });
+  const [adminData, setAdminData] = useState({ registrations: [], notifications: [], unread: 0 });
+  const [adminLoading, setAdminLoading] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
   const [mascotLook, setMascotLook] = useState({ x: 0, y: 0 });
   const [stats, setStats] = useState(null);
@@ -78,19 +84,50 @@ function App() {
     request('/api/auth/me').then(result => setAuth(result.user)).catch(() => setAuth(null)).finally(() => setAuthReady(true));
   }, []);
 
+  const register = async event => {
+    event.preventDefault(); setLoginBusy(true); setLoginError(''); setRegisterMessage('');
+    try {
+      const result=await request('/api/auth/register',{method:'POST',body:JSON.stringify(registerForm)});
+      setRegisterMessage(result.message); setAuthMode('login'); setLoginUser(registerForm.username); setLoginPass('');
+      setRegisterForm({fullName:'',username:'',email:'',password:''});
+    } catch(err){setLoginError(err.message);}
+    finally{setLoginBusy(false);}
+  };
+  const changePassword = async event => {
+    event.preventDefault();
+    try {
+      const result=await request('/api/auth/change-password',{method:'POST',body:JSON.stringify(accountPassword)});
+      setToast(result.message); setAccountPassword({currentPassword:'',newPassword:''});
+    } catch(err){setToast(err.message);}
+  };
+  const loadAdminData = async () => {
+    setAdminLoading(true);
+    try { setAdminData(await request('/api/admin/registrations')); }
+    catch(err){setToast(err.message);}
+    finally{setAdminLoading(false);}
+  };
+  const reviewRegistration = async (id,decision) => {
+    try { await request(`/api/admin/registrations/${id}`,{method:'PATCH',body:JSON.stringify({decision})}); setToast(decision==='approve'?'Account approved':'Registration rejected'); await loadAdminData(); }
+    catch(err){setToast(err.message);}
+  };
+  const markNotificationsRead = async () => {
+    try { await request('/api/admin/notifications/read',{method:'PATCH'}); await loadAdminData(); }
+    catch(err){setToast(err.message);}
+  };
   const signIn = async event => {
     event.preventDefault(); setLoginBusy(true); setLoginError('');
     try { const result=await request('/api/auth/login',{method:'POST',body:JSON.stringify({username:loginUser,password:loginPass})}); setAuth(result.user); setLoginPass(''); }
     catch(err){setLoginError(err.message);}
     finally{setLoginBusy(false);}
   };
-  const signOut = async () => { await request('/api/auth/logout',{method:'POST'}); setAuth(null); setRows([]); setStats(null); };
+  const signOut = async () => { try { await request('/api/auth/logout',{method:'POST'}); } finally { setAuth(null); setRows([]); setStats(null); setTab('Overview'); } };
 
   useEffect(() => {
     if (!auth) return;
     const timer = setTimeout(load, 180);
     return () => clearTimeout(timer);
   }, [search, dep, status, page, auth]);
+  useEffect(() => { if (auth?.role === 'admin' && tab === 'Admin') loadAdminData(); }, [auth, tab]);
 
   useEffect(() => {
     localStorage.setItem('northstar-theme', theme);
@@ -142,7 +179,8 @@ function App() {
     { name: 'Overview', icon: LayoutDashboard },
     { name: 'Employees', icon: Users },
     { name: 'Analytics', icon: ChartNoAxesCombined },
-    { name: 'Entitlements', icon: KeyRound }
+    { name: 'Entitlements', icon: KeyRound },
+    ...(auth?.role === 'admin' ? [{ name: 'Admin', icon: ShieldCheck }] : [])
   ];
 
   if (!authReady) return <div className="auth-screen"><div className="auth-card"><div className="brand-mark"><ShieldCheck size={23}/></div><h1>Northstar</h1><p>Checking your secure session…</p></div></div>;
