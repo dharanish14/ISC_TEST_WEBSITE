@@ -153,7 +153,7 @@ function App() {
           <button className={`nav-link ${tab === 'Settings' ? 'active' : ''}`} onClick={() => setTab('Settings')}><Settings2 size={18} /><span>Settings</span></button>
         </nav>
         <div className="sidebar-bottom">
-          <div className="connection-card"><div className="connection-top"><span><i /> SYSTEM STATUS</span><b>OPERATIONAL</b></div><strong>Employee service is ready</strong><small>JSON database · Demo workspace</small></div>
+          <div className="connection-card"><div className="connection-top"><span><i /> SYSTEM STATUS</span><b>OPERATIONAL</b></div><strong>Employee service is ready</strong><small>Neon PostgreSQL · Demo workspace</small></div>
           <div className="profile"><div className="profile-avatar">DC</div><span><b>Workspace admin</b><small>Demo account</small></span><MoreHorizontal size={18} /></div>
         </div>
       </aside>
