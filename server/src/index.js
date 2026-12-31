@@ -57,8 +57,13 @@ const requireAuth = async (q,s,next) => {
       if(!result.rowCount || result.rows[0].status!=="active")return s.status(401).json({error:"Account is not active"});
       q.user={id:Number(result.rows[0].id),username:result.rows[0].username,email:result.rows[0].email,fullName:result.rows[0].full_name,role:result.rows[0].role};
     } else {
-      // Compatibility for sessions issued before database-backed accounts were enabled.
-      q.user={username:token.sub,role:token.role};
+      // Upgrade an existing pre-deployment cookie to the matching database account.
+      const legacy=await query("SELECT id,username,email,full_name,role,status FROM app_users WHERE LOWER(username)=LOWER($1)",[token.sub]);
+      if(legacy.rowCount && legacy.rows[0].status==="active") {
+        const row=legacy.rows[0];
+        q.user={id:Number(row.id),username:row.username,email:row.email,fullName:row.full_name,role:row.role};
+      } else if(legacy.rowCount) return s.status(401).json({error:"Account is not active"});
+      else q.user={username:token.sub,role:token.role};
     }
     next();
   } catch(err){ next(err); }
