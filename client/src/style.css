@@ -393,3 +393,89 @@
 .app-shell.light .top-search input,.app-shell.light .filter-search input{color:#252744!important}
 .app-shell.light .top-search input::placeholder{color:#737b98!important}
 .app-shell.light .app-footer{color:#69718d!important}
+
+
+/* NORTHSTAR TRUE GLASS / LIGHT THEME OVERRIDE
+   Use low-alpha surfaces so the animated aurora remains visible through each panel. */
+.app-shell.light{
+  background:
+    radial-gradient(ellipse at 8% 8%,rgba(126,91,238,.28),transparent 34%),
+    radial-gradient(ellipse at 92% 14%,rgba(50,204,190,.24),transparent 34%),
+    radial-gradient(ellipse at 55% 95%,rgba(93,135,235,.22),transparent 40%),
+    linear-gradient(135deg,#d9dcf5 0%,#dce8f8 50%,#d4eee9 100%)!important;
+  background-attachment:fixed!important;
+}
+.app-shell.light:before{
+  z-index:0!important;inset:-20%!important;opacity:.85!important;filter:blur(55px)!important;
+  background:
+    conic-gradient(from 0deg at 25% 35%,rgba(135,106,245,.20),rgba(75,200,188,.16),rgba(120,147,244,.18),rgba(135,106,245,.20))!important;
+  animation:glass-aurora-flow 32s ease-in-out infinite alternate!important;
+}
+@keyframes glass-aurora-flow{0%{transform:translate3d(-2%,1%,0) rotate(0deg) scale(1)}50%{transform:translate3d(2%,-1%,0) rotate(16deg) scale(1.08)}100%{transform:translate3d(-1%,2%,0) rotate(-12deg) scale(1.03)}}
+.app-shell.light>.sidebar,
+.app-shell.light>.main-area>.topbar{
+  background:rgba(255,255,255,.22)!important;
+  border-color:rgba(255,255,255,.55)!important;
+  box-shadow:0 12px 38px rgba(48,54,103,.09),inset 0 1px rgba(255,255,255,.68)!important;
+  backdrop-filter:blur(42px) saturate(210%) contrast(105%)!important;
+  -webkit-backdrop-filter:blur(42px) saturate(210%) contrast(105%)!important;
+}
+.app-shell.light>.main-area>.topbar{background:rgba(248,250,255,.26)!important}
+.app-shell.light .workspace-switch,
+.app-shell.light .connection-card,
+.app-shell.light .profile,
+.app-shell.light .top-search,
+.app-shell.light .theme-toggle,
+.app-shell.light .notification-button,
+.app-shell.light .top-signout,
+.app-shell.light .top-avatar{
+  background:rgba(255,255,255,.24)!important;
+  border:1px solid rgba(255,255,255,.62)!important;
+  box-shadow:0 8px 24px rgba(54,61,112,.08),inset 0 1px rgba(255,255,255,.82)!important;
+  backdrop-filter:blur(30px) saturate(190%)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(190%)!important;
+}
+.app-shell.light .welcome-banner{
+  position:relative;isolation:isolate;
+  background:linear-gradient(120deg,rgba(255,255,255,.25),rgba(255,255,255,.11) 52%,rgba(202,248,238,.20))!important;
+  border:1px solid rgba(255,255,255,.68)!important;
+  box-shadow:0 24px 65px rgba(63,68,126,.12),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px rgba(255,255,255,.22)!important;
+  backdrop-filter:blur(38px) saturate(205%)!important;
+  -webkit-backdrop-filter:blur(38px) saturate(205%)!important;
+}
+.app-shell.light .surface-card,
+.app-shell.light .metric-card,
+.app-shell.light .analytics-summary,
+.app-shell.light .directory-toolbar,
+.app-shell.light .admin-summary-card,
+.app-shell.light .settings-panel,
+.app-shell.light .integration-card,
+.app-shell.light .activity-panel{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:linear-gradient(145deg,rgba(255,255,255,.30),rgba(255,255,255,.13) 58%,rgba(219,238,255,.18))!important;
+  border:1px solid rgba(255,255,255,.70)!important;
+  box-shadow:0 18px 48px rgba(48,57,112,.10),inset 0 1px 0 rgba(255,255,255,.88),inset 0 -1px 0 rgba(255,255,255,.18)!important;
+  backdrop-filter:blur(38px) saturate(205%)!important;
+  -webkit-backdrop-filter:blur(38px) saturate(205%)!important;
+}
+.app-shell.light .surface-card:before,
+.app-shell.light .metric-card:before,
+.app-shell.light .welcome-banner:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg,rgba(255,255,255,.28),transparent 30%,transparent 70%,rgba(255,255,255,.12));
+}
+.app-shell.light .surface-card:after,
+.app-shell.light .metric-card:after{
+  content:"";position:absolute;z-index:0;pointer-events:none;inset:-120% -65%;
+  background:linear-gradient(112deg,transparent 43%,rgba(255,255,255,.34) 49%,rgba(255,255,255,.08) 52%,transparent 58%);
+  transform:translateX(-55%) rotate(8deg);animation:light-glass-reflection 11s ease-in-out infinite;
+}
+@keyframes light-glass-reflection{0%,42%{transform:translateX(-60%) rotate(8deg);opacity:0}56%{opacity:.8}82%,100%{transform:translateX(60%) rotate(8deg);opacity:0}}
+.app-shell.light .metric-card{background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.12))!important}
+.app-shell.light .metric-card strong,.app-shell.light .surface-card h3,.app-shell.light .welcome-copy h1{color:#252746!important}
+.app-shell.light .metric-card small,.app-shell.light .surface-card p,.app-shell.light .welcome-copy p{color:#646b88!important}
+.app-shell.light .nav-link{background:transparent!important}
+.app-shell.light .nav-link:hover{background:rgba(255,255,255,.30)!important;backdrop-filter:blur(22px)!important}
+.app-shell.light .nav-link.active{background:linear-gradient(110deg,rgba(133,112,240,.25),rgba(104,204,190,.18))!important;border:1px solid rgba(255,255,255,.52)!important;backdrop-filter:blur(24px)!important}
+.app-shell.light .surface-card:hover,.app-shell.light .metric-card:hover{transform:translateY(-5px)!important;background:linear-gradient(145deg,rgba(255,255,255,.40),rgba(255,255,255,.19))!important;box-shadow:0 25px 60px rgba(54,61,120,.15),inset 0 1px #fff!important}
+@media(prefers-reduced-motion:reduce){.app-shell.light:before,.app-shell.light .surface-card:after,.app-shell.light .metric-card:after{animation:none!important}}
