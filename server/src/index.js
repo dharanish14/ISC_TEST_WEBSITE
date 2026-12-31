@@ -49,6 +49,20 @@ const verifyPassword = async (password,stored) => {
 };
 const requireAuth = async (q,s,next) => {
   try {
+    const authorization=String(q.headers.authorization||"");
+    if(authorization.startsWith("Bearer ")) {
+      const presented=authorization.slice(7).trim();
+      if(!presented || presented.length>256)return s.status(401).json({error:"Invalid API token"});
+      const tokenHash=crypto.createHash("sha256").update(presented).digest("hex");
+      const found=await query(`SELECT t.id AS token_id,u.id,u.username,u.email,u.full_name,u.role,u.status
+        FROM api_tokens t JOIN app_users u ON u.id=t.user_id
+        WHERE t.token_hash=$1 AND t.revoked_at IS NULL`,[tokenHash]);
+      if(!found.rowCount || found.rows[0].status!=="active")return s.status(401).json({error:"Invalid or revoked API token"});
+      const row=found.rows[0];
+      q.user={id:Number(row.id),username:row.username,email:row.email,fullName:row.full_name,role:row.role,authType:"api_token",apiTokenId:Number(row.token_id)};
+      query("UPDATE api_tokens SET last_used_at=NOW() WHERE id=$1",[row.token_id]).catch(()=>{});
+      return next();
+    }
     const raw=(q.headers.cookie||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("northstar_session="))?.slice(18);
     const token=readToken(raw);
     if(!token)return s.status(401).json({error:"Authentication required"});
@@ -126,6 +140,26 @@ app.get("/api/admin/registrations",requireAdmin,async(_q,s)=>{
 app.get("/api/admin/users",requireAdmin,async(_q,s)=>{
   const r=await query("SELECT id,username,email,full_name,role,status,created_at FROM app_users ORDER BY created_at DESC");
   s.json(r.rows);
+});
+app.get("/api/admin/api-tokens",requireAdmin,async(q,s)=>{
+  const r=await query(`SELECT id,name,token_prefix,created_at,last_used_at,revoked_at
+    FROM api_tokens WHERE user_id=$1 ORDER BY created_at DESC`,[q.user.id]);
+  s.json(r.rows);
+});
+app.post("/api/admin/api-tokens",requireAdmin,async(q,s)=>{
+  const name=String(q.body?.name||"").trim();
+  if(!name || name.length>80)return s.status(400).json({error:"Enter a token name (1–80 characters)."});
+  const token="nst_"+crypto.randomBytes(32).toString("base64url");
+  const tokenHash=crypto.createHash("sha256").update(token).digest("hex");
+  const prefix=token.slice(0,12);
+  const r=await query(`INSERT INTO api_tokens(user_id,name,token_hash,token_prefix)
+    VALUES($1,$2,$3,$4) RETURNING id,name,token_prefix,created_at`,[q.user.id,name,tokenHash,prefix]);
+  s.status(201).json({token,...r.rows[0],warning:"Copy this token now. It cannot be displayed again."});
+});
+app.delete("/api/admin/api-tokens/:id",requireAdmin,async(q,s)=>{
+  const r=await query(`UPDATE api_tokens SET revoked_at=NOW()
+    WHERE id=$1 AND user_id=$2 AND revoked_at IS NULL RETURNING id,name,revoked_at`,[q.params.id,q.user.id]);
+  r.rowCount?s.json({message:"API token revoked.",token:r.rows[0]}):s.status(404).json({error:"Active API token not found."});
 });
 app.patch("/api/admin/registrations/:id",requireAdmin,async(q,s)=>{
   const decision=q.body?.decision;
