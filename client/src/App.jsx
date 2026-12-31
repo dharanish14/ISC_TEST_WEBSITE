@@ -31,6 +31,12 @@ async function request(url, opt = {}) {
 
 function App() {
   const [rows, setRows] = useState([]);
+  const [auth, setAuth] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [loginUser, setLoginUser] = useState('');
+  const [loginPass, setLoginPass] = useState('');
+  const [loginError, setLoginError] = useState('');
+  const [loginBusy, setLoginBusy] = useState(false);
   const [stats, setStats] = useState(null);
   const [ents, setEnts] = useState([]);
   const [search, setSearch] = useState('');
@@ -67,9 +73,22 @@ function App() {
   };
 
   useEffect(() => {
+    request('/api/auth/me').then(result => setAuth(result.user)).catch(() => setAuth(null)).finally(() => setAuthReady(true));
+  }, []);
+
+  const signIn = async event => {
+    event.preventDefault(); setLoginBusy(true); setLoginError('');
+    try { const result=await request('/api/auth/login',{method:'POST',body:JSON.stringify({username:loginUser,password:loginPass})}); setAuth(result.user); setLoginPass(''); }
+    catch(err){setLoginError(err.message);}
+    finally{setLoginBusy(false);}
+  };
+  const signOut = async () => { await request('/api/auth/logout',{method:'POST'}); setAuth(null); setRows([]); setStats(null); };
+
+  useEffect(() => {
+    if (!auth) return;
     const timer = setTimeout(load, 180);
     return () => clearTimeout(timer);
-  }, [search, dep, status, page]);
+  }, [search, dep, status, page, auth]);
 
   useEffect(() => {
     localStorage.setItem('northstar-theme', theme);
@@ -124,6 +143,9 @@ function App() {
     { name: 'Entitlements', icon: KeyRound }
   ];
 
+  if (!authReady) return <div className="auth-screen"><div className="auth-card"><div className="brand-mark"><ShieldCheck size={23}/></div><h1>Northstar</h1><p>Checking your secure session…</p></div></div>;
+  if (!auth) return <div className="auth-screen"><form className="auth-card" onSubmit={signIn}><div className="brand-mark"><ShieldCheck size={23}/></div><div className="page-eyebrow">IDENTITY CONSOLE</div><h1>Welcome back</h1><p>Sign in to access your workforce workspace.</p><label>Username<input autoComplete="username" value={loginUser} onChange={e=>setLoginUser(e.target.value)} required /></label><label>Password<input type="password" autoComplete="current-password" value={loginPass} onChange={e=>setLoginPass(e.target.value)} required /></label>{loginError&&<div className="auth-error">{loginError}</div>}<button className="button-primary" disabled={loginBusy}>{loginBusy?'Signing in…':'Sign in securely'}</button><small>Protected by secure, HTTP-only session cookies.</small></form></div>;
+
   return (
     <div className={`app-shell ${theme}`}>
       <aside className={`sidebar ${menu ? 'show' : ''}`}>
@@ -154,7 +176,7 @@ function App() {
         </nav>
         <div className="sidebar-bottom">
           <div className="connection-card"><div className="connection-top"><span><i /> SYSTEM STATUS</span><b>OPERATIONAL</b></div><strong>Employee service is ready</strong><small>Neon PostgreSQL · Demo workspace</small></div>
-          <div className="profile"><div className="profile-avatar">DC</div><span><b>Workspace admin</b><small>Demo account</small></span><MoreHorizontal size={18} /></div>
+          <div className="profile"><div className="profile-avatar">{auth.username.slice(0,2).toUpperCase()}</div><span><b>{auth.username}</b><small>{auth.role} account</small></span><button className="icon-button" onClick={signOut} title="Sign out"><MoreHorizontal size={18}/></button></div>
         </div>
       </aside>
 
@@ -176,7 +198,7 @@ function App() {
             {tab === 'Overview' && (
               <motion.div key="overview" className="page-stack" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .25 }}>
                 <div className="welcome-banner">
-                  <div className="welcome-copy"><div className="eyebrow"><Sparkles size={14} /> YOUR WORKSPACE AT A GLANCE</div><h1>Good day, Admin <span>✦</span></h1><p>Here’s what’s happening across your identity workspace today.</p><div className="welcome-actions"><button className="button-primary" onClick={openAdd}><Plus size={17} /> Add employee</button><button className="button-soft" onClick={() => setTab('Analytics')}>Explore analytics <ArrowUpRight size={16} /></button></div></div>
+                  <div className="welcome-copy"><div className="eyebrow"><Sparkles size={14} /> YOUR WORKSPACE AT A GLANCE</div><h1>Good day, Admin <span>✦</span></h1><p>Here’s what’s happening across your identity workspace today.</p><div className="welcome-actions">{auth.role==='admin' && <button className="button-primary" onClick={openAdd}><Plus size={17} /> Add employee</button>}<button className="button-soft" onClick={() => setTab('Analytics')}>Explore analytics <ArrowUpRight size={16} /></button></div></div>
                   <div className="welcome-art"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="hero-shield"><ShieldCheck size={48} /></div><div className="float-chip chip-one"><Users size={15} /> Workforce</div><div className="float-chip chip-two"><Activity size={15} /> Identity health</div></div>
                 </div>
                 <div className="section-heading"><div><h2>Workspace overview</h2><p>A quick summary of your employee directory.</p></div><span className="live-pill"><i /> LIVE DATA</span></div>
@@ -194,7 +216,7 @@ function App() {
                 </div>
                 <div className="overview-lower">
                   <div className="surface-card quick-card"><div className="card-heading"><div><h3>Quick actions</h3><p>Common tasks to keep things moving.</p></div><Sparkles size={18} /></div>
-                    <button className="quick-action" onClick={openAdd}><span className="quick-icon lavender"><Plus /></span><span><b>Add a new employee</b><small>Create a workforce identity profile</small></span><ChevronRight /></button>
+                    {auth.role==='admin' && <button className="quick-action" onClick={openAdd}><span className="quick-icon lavender"><Plus /></span><span><b>Add a new employee</b><small>Create a workforce identity profile</small></span><ChevronRight /></button>}
                     <button className="quick-action" onClick={exportCsv}><span className="quick-icon mint"><Download /></span><span><b>Export employee data</b><small>Download the current employee list</small></span><ChevronRight /></button>
                     <button className="quick-action" onClick={() => setTab('Analytics')}><span className="quick-icon peach"><ChartNoAxesCombined /></span><span><b>View workforce analytics</b><small>Explore trends and account status</small></span><ChevronRight /></button>
                   </div>
@@ -272,11 +294,11 @@ function PageTitle({ eyebrow, title, subtitle, actions }) {
   return <div className="page-title-row"><div><div className="page-eyebrow">{eyebrow}</div><h1>{title}</h1><p>{subtitle}</p></div>{actions && <div className="page-title-actions">{actions}</div>}</div>;
 }
 
-function EmployeeTable({ rows, loading, error, onEdit, onDelete, compact = false }) {
+function EmployeeTable({ rows, loading, error, onEdit, onDelete, compact = false, canManage = false }) {
   if (loading) return <div className="empty-state"><RefreshCw className="spin-icon" /><b>Loading employees...</b></div>;
   if (error) return <div className="empty-state"><Database /><b>Unable to load data</b><span>{error}</span></div>;
   if (!rows.length) return <div className="empty-state"><Users /><b>No employees found</b><span>Try changing your filters or add an employee.</span></div>;
-  return <div className="table-scroll"><table className="employee-table"><thead><tr><th>EMPLOYEE</th><th>EMPLOYEE ID</th><th>DEPARTMENT</th>{!compact && <th>LOCATION</th>}<th>EMPLOYMENT</th><th>STATUS</th><th /></tr></thead><tbody>{rows.map(employee => <motion.tr layout key={employee.id}><td><div className="employee-cell"><div className="employee-initials">{`${employee.firstname?.[0] || ''}${employee.lastname?.[0] || ''}`.toUpperCase()}</div><span><b>{employee.firstname} {employee.lastname}</b><small>{employee.email}</small></span></div></td><td><code>{employee.employeeId || '—'}</code></td><td><span className="department-chip">{employee.department || 'Unassigned'}</span></td>{!compact && <td><span className="location-cell"><MapPin size={13} />{employee.location || '—'}</span></td>}<td>{employee.employeeType || '—'}</td><td><span className={`status-pill ${employee.status}`}><i />{employee.status}</span></td><td><div className="table-actions"><button title="Edit employee" onClick={() => onEdit(employee)}><Pencil size={15} /></button><button title="Delete employee" className="delete-action" onClick={() => onDelete(employee)}><Trash2 size={15} /></button></div></td></motion.tr>)}</tbody></table></div>;
+  return <div className="table-scroll"><table className="employee-table"><thead><tr><th>EMPLOYEE</th><th>EMPLOYEE ID</th><th>DEPARTMENT</th>{!compact && <th>LOCATION</th>}<th>EMPLOYMENT</th><th>STATUS</th><th /></tr></thead><tbody>{rows.map(employee => <motion.tr layout key={employee.id}><td><div className="employee-cell"><div className="employee-initials">{`${employee.firstname?.[0] || ''}${employee.lastname?.[0] || ''}`.toUpperCase()}</div><span><b>{employee.firstname} {employee.lastname}</b><small>{employee.email}</small></span></div></td><td><code>{employee.employeeId || '—'}</code></td><td><span className="department-chip">{employee.department || 'Unassigned'}</span></td>{!compact && <td><span className="location-cell"><MapPin size={13} />{employee.location || '—'}</span></td>}<td>{employee.employeeType || '—'}</td><td><span className={`status-pill ${employee.status}`}><i />{employee.status}</span></td>{canManage && <td><div className="table-actions"><button title="Edit employee" onClick={() => onEdit(employee)}><Pencil size={15} /></button><button title="Delete employee" className="delete-action" onClick={() => onDelete(employee)}><Trash2 size={15} /></button></div></td>}</motion.tr>)}</tbody></table></div>;
 }
 
 export default App;
