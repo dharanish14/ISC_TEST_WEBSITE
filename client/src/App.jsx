@@ -9,7 +9,7 @@ import {
   Settings2, Search, Plus, Download, Bell, ChevronDown, ChevronLeft,
   ChevronRight, MapPin, Pencil, Trash2, X, BriefcaseBusiness, Building2,
   RefreshCw, Menu, Check, Database, UserRound, Sun, Moon, ArrowUpRight,
-  Sparkles, SlidersHorizontal, Activity, Mail, MoreHorizontal
+  Sparkles, SlidersHorizontal, Activity, Mail, MoreHorizontal, LogOut
 } from 'lucide-react';
 
 const blank = {
@@ -37,6 +37,12 @@ function App() {
   const [loginPass, setLoginPass] = useState('');
   const [loginError, setLoginError] = useState('');
   const [loginBusy, setLoginBusy] = useState(false);
+  const [authMode, setAuthMode] = useState('login');
+  const [registerForm, setRegisterForm] = useState({ fullName: '', username: '', email: '', password: '' });
+  const [registerMessage, setRegisterMessage] = useState('');
+  const [accountPassword, setAccountPassword] = useState({ currentPassword: '', newPassword: '' });
+  const [adminData, setAdminData] = useState({ registrations: [], notifications: [], unread: 0 });
+  const [adminLoading, setAdminLoading] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
   const [mascotLook, setMascotLook] = useState({ x: 0, y: 0 });
   const [stats, setStats] = useState(null);
@@ -78,19 +84,50 @@ function App() {
     request('/api/auth/me').then(result => setAuth(result.user)).catch(() => setAuth(null)).finally(() => setAuthReady(true));
   }, []);
 
+  const register = async event => {
+    event.preventDefault(); setLoginBusy(true); setLoginError(''); setRegisterMessage('');
+    try {
+      const result=await request('/api/auth/register',{method:'POST',body:JSON.stringify(registerForm)});
+      setRegisterMessage(result.message); setAuthMode('login'); setLoginUser(registerForm.username); setLoginPass('');
+      setRegisterForm({fullName:'',username:'',email:'',password:''});
+    } catch(err){setLoginError(err.message);}
+    finally{setLoginBusy(false);}
+  };
+  const changePassword = async event => {
+    event.preventDefault();
+    try {
+      const result=await request('/api/auth/change-password',{method:'POST',body:JSON.stringify(accountPassword)});
+      setToast(result.message); setAccountPassword({currentPassword:'',newPassword:''});
+    } catch(err){setToast(err.message);}
+  };
+  const loadAdminData = async () => {
+    setAdminLoading(true);
+    try { setAdminData(await request('/api/admin/registrations')); }
+    catch(err){setToast(err.message);}
+    finally{setAdminLoading(false);}
+  };
+  const reviewRegistration = async (id,decision) => {
+    try { await request(`/api/admin/registrations/${id}`,{method:'PATCH',body:JSON.stringify({decision})}); setToast(decision==='approve'?'Account approved':'Registration rejected'); await loadAdminData(); }
+    catch(err){setToast(err.message);}
+  };
+  const markNotificationsRead = async () => {
+    try { await request('/api/admin/notifications/read',{method:'PATCH'}); await loadAdminData(); }
+    catch(err){setToast(err.message);}
+  };
   const signIn = async event => {
     event.preventDefault(); setLoginBusy(true); setLoginError('');
     try { const result=await request('/api/auth/login',{method:'POST',body:JSON.stringify({username:loginUser,password:loginPass})}); setAuth(result.user); setLoginPass(''); }
     catch(err){setLoginError(err.message);}
     finally{setLoginBusy(false);}
   };
-  const signOut = async () => { await request('/api/auth/logout',{method:'POST'}); setAuth(null); setRows([]); setStats(null); };
+  const signOut = async () => { try { await request('/api/auth/logout',{method:'POST'}); } finally { setAuth(null); setRows([]); setStats(null); setTab('Overview'); } };
 
   useEffect(() => {
     if (!auth) return;
     const timer = setTimeout(load, 180);
     return () => clearTimeout(timer);
   }, [search, dep, status, page, auth]);
+  useEffect(() => { if (auth?.role === 'admin' && tab === 'Admin') loadAdminData(); }, [auth, tab]);
 
   useEffect(() => {
     localStorage.setItem('northstar-theme', theme);
@@ -142,11 +179,12 @@ function App() {
     { name: 'Overview', icon: LayoutDashboard },
     { name: 'Employees', icon: Users },
     { name: 'Analytics', icon: ChartNoAxesCombined },
-    { name: 'Entitlements', icon: KeyRound }
+    { name: 'Entitlements', icon: KeyRound },
+    ...(auth?.role === 'admin' ? [{ name: 'Admin', icon: ShieldCheck }] : [])
   ];
 
   if (!authReady) return <div className="auth-screen"><div className="auth-card"><div className="brand-mark"><ShieldCheck size={23}/></div><h1>Northstar</h1><p>Checking your secure session…</p></div></div>;
-  if (!auth) return <div className="auth-screen auth-screen-premium"><div className="auth-ambient ambient-one"/><div className="auth-ambient ambient-two"/><div className="auth-stars" aria-hidden="true"/><form className="auth-card auth-card-glass" onSubmit={signIn} onMouseMove={event=>{const r=event.currentTarget.getBoundingClientRect();setMascotLook({x:Math.max(-1,Math.min(1,((event.clientX-r.left)/r.width-.5)*2)),y:Math.max(-1,Math.min(1,((event.clientY-r.top)/r.height-.5)*2))})}} onMouseLeave={()=>setMascotLook({x:0,y:0})}><div className="mascot-stage"><LoginMascot look={mascotLook} sneaking={passwordFocused}/><span className="mascot-sparkle sparkle-a">✦</span><span className="mascot-sparkle sparkle-b">✧</span></div><div className="auth-brandline"><span className="brand-mark"><ShieldCheck size={22}/></span><span><b>northstar</b><small>IDENTITY CONSOLE</small></span></div><div className="page-eyebrow">YOUR WORKSPACE AWAITS</div><h1>Welcome back<span className="auth-title-dot">.</span></h1><p className="auth-subtitle">Sign in to your workforce identity console.</p><label>Username<input autoComplete="username" value={loginUser} onChange={e=>setLoginUser(e.target.value)} placeholder="Enter your username" required /></label><label>Password<input type="password" autoComplete="current-password" value={loginPass} onFocus={()=>setPasswordFocused(true)} onBlur={()=>setPasswordFocused(false)} onChange={e=>setLoginPass(e.target.value)} placeholder="Enter your password" required /></label>{loginError&&<div className="auth-error">{loginError}</div>}<button className="button-primary auth-submit" disabled={loginBusy}>{loginBusy?'Signing in…':'Sign in securely'}<span aria-hidden="true">↗</span></button><small className="auth-footnote"><ShieldCheck size={13}/> Protected by secure, HTTP-only session cookies.</small></form></div>;
+  if (!auth) return <div className="auth-screen auth-screen-premium"><div className="auth-ambient ambient-one"/><div className="auth-ambient ambient-two"/><div className="auth-stars" aria-hidden="true"/><AnimatePresence mode="wait"><motion.form key={authMode} className="auth-card auth-card-glass" onSubmit={authMode==='login'?signIn:register} initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{duration:.22}} onMouseMove={event=>{const r=event.currentTarget.getBoundingClientRect();setMascotLook({x:Math.max(-1,Math.min(1,((event.clientX-r.left)/r.width-.5)*2)),y:Math.max(-1,Math.min(1,((event.clientY-r.top)/r.height-.5)*2))})}} onMouseLeave={()=>setMascotLook({x:0,y:0})}><div className="mascot-stage"><LoginMascot look={mascotLook} sneaking={passwordFocused}/><span className="mascot-sparkle sparkle-a">✦</span><span className="mascot-sparkle sparkle-b">✧</span></div><div className="auth-brandline"><span className="brand-mark"><ShieldCheck size={22}/></span><span><b>northstar</b><small>IDENTITY CONSOLE</small></span></div><div className="page-eyebrow">{authMode==='login'?'YOUR WORKSPACE AWAITS':'JOIN THE WORKSPACE'}</div><h1>{authMode==='login'?'Welcome back':'Create account'}<span className="auth-title-dot">.</span></h1><p className="auth-subtitle">{authMode==='login'?'Sign in to your workforce identity console.':'Register with your details. An administrator will review your request.'}</p>{authMode==='register'&&<label>Full name<input value={registerForm.fullName} onChange={e=>setRegisterForm({...registerForm,fullName:e.target.value})} placeholder="Your full name" autoComplete="name" required /></label>}<label>Username<input autoComplete="username" value={authMode==='login'?loginUser:registerForm.username} onChange={e=>authMode==='login'?setLoginUser(e.target.value):setRegisterForm({...registerForm,username:e.target.value})} placeholder="Enter your username" required /></label>{authMode==='register'&&<label>Email address<input type="email" autoComplete="email" value={registerForm.email} onChange={e=>setRegisterForm({...registerForm,email:e.target.value})} placeholder="you@company.com" required /></label>}<label>Password<input type="password" autoComplete={authMode==='login'?'current-password':'new-password'} value={authMode==='login'?loginPass:registerForm.password} onFocus={()=>setPasswordFocused(true)} onBlur={()=>setPasswordFocused(false)} onChange={e=>authMode==='login'?setLoginPass(e.target.value):setRegisterForm({...registerForm,password:e.target.value})} placeholder={authMode==='login'?'Enter your password':'At least 8 characters'} minLength={authMode==='register'?8:undefined} required /></label>{loginError&&<div className="auth-error">{loginError}</div>}{registerMessage&&<div className="auth-success">{registerMessage}</div>}<button className="button-primary auth-submit" disabled={loginBusy}>{loginBusy?(authMode==='login'?'Signing in…':'Registering…'):(authMode==='login'?'Sign in securely':'Submit registration')}<span aria-hidden="true">↗</span></button><button type="button" className="auth-mode-switch" onClick={()=>{setAuthMode(authMode==='login'?'register':'login');setLoginError('');setRegisterMessage('');}}>{authMode==='login'?"New to Northstar? Create an account":"Already registered? Sign in"}</button><small className="auth-footnote"><ShieldCheck size={13}/> New accounts require administrator approval.</small></motion.form></AnimatePresence></div>;
 
   return (
     <div className={`app-shell ${theme}`}>
@@ -178,7 +216,7 @@ function App() {
         </nav>
         <div className="sidebar-bottom">
           <div className="connection-card"><div className="connection-top"><span><i /> SYSTEM STATUS</span><b>OPERATIONAL</b></div><strong>Employee service is ready</strong><small>Neon PostgreSQL · Demo workspace</small></div>
-          <div className="profile"><div className="profile-avatar">{auth.username.slice(0,2).toUpperCase()}</div><span><b>{auth.username}</b><small>{auth.role} account</small></span><button className="icon-button" onClick={signOut} title="Sign out"><MoreHorizontal size={18}/></button></div>
+          <div className="profile"><div className="profile-avatar">{auth.username.slice(0,2).toUpperCase()}</div><span><b>{auth.username}</b><small>{auth.role} account</small></span><button className="signout-button" onClick={signOut} title="Sign out"><LogOut size={16}/><span>Sign out</span></button></div>
         </div>
       </aside>
 
@@ -190,7 +228,7 @@ function App() {
             <button className="theme-toggle" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}>
               {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}<span>{theme === 'light' ? 'Dark' : 'Light'} mode</span>
             </button>
-            <button className="notification-button" aria-label="Notifications"><Bell size={18} /><i /></button>
+            <button className="notification-button" aria-label="Notifications" onClick={()=>auth.role==='admin'&&setTab('Admin')}><Bell size={18} />{auth.role==='admin'&&<i />}</button>
             <div className="top-avatar">DC</div>
           </div>
         </header>
@@ -260,7 +298,23 @@ function App() {
               </motion.div>
             )}
 
-            {!['Overview', 'Employees', 'Analytics', 'Entitlements'].includes(tab) && (
+            {tab === 'Admin' && auth.role === 'admin' && (
+              <motion.div key="admin" className="page-stack" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}}>
+                <PageTitle eyebrow="ACCOUNT CONTROL" title="Admin approvals" subtitle="Review new registrations and manage workspace account access." actions={<button className="button-outline" onClick={loadAdminData}><RefreshCw size={15}/> Refresh</button>}/>
+                <div className="admin-summary-grid"><div className="admin-summary-card"><span>Pending registrations</span><b>{adminData.registrations.filter(x=>x.status==='pending').length}</b><small>Waiting for your decision</small></div><div className="admin-summary-card"><span>Unread notifications</span><b>{adminData.unread}</b><small>Recent account activity</small></div></div>
+                <div className="surface-card admin-panel"><div className="card-heading"><div><h3>New account requests</h3><p>Each registration is stored separately from employee records.</p></div><span className="live-pill"><i/> REGISTRATION QUEUE</span></div>
+                  {adminLoading?<div className="empty-state"><RefreshCw className="spin-icon"/><b>Loading requests…</b></div>:adminData.registrations.filter(x=>x.status==='pending').length===0?<div className="empty-state"><ShieldCheck/><b>No pending registrations</b><span>New account requests will appear here.</span></div>:adminData.registrations.filter(x=>x.status==='pending').map(item=><div className="registration-row" key={item.id}><div className="registration-avatar">{item.full_name.slice(0,1).toUpperCase()}</div><div className="registration-details"><b>{item.full_name}</b><small>@{item.username} · {item.email}</small><small>Requested {new Date(item.created_at).toLocaleString()}</small></div><div className="registration-actions"><button className="button-outline" onClick={()=>reviewRegistration(item.id,'reject')}>Reject</button><button className="button-primary" onClick={()=>reviewRegistration(item.id,'approve')}><Check size={15}/> Approve</button></div></div>)}
+                </div>
+                <div className="surface-card admin-panel"><div className="card-heading"><div><h3>Notifications</h3><p>Registration and account review activity.</p></div><button className="button-outline" onClick={markNotificationsRead}>Mark all read</button></div>{adminData.notifications.length?adminData.notifications.map(item=><div className={`admin-notification ${item.is_read?'read':''}`} key={item.id}><span className="notification-dot"/><div><b>{item.title}</b><small>{item.details}</small><small>{new Date(item.created_at).toLocaleString()}</small></div></div>):<div className="empty-state"><Bell/><b>No notifications yet</b></div>}</div>
+              </motion.div>
+            )}
+            {tab === 'Settings' && (
+              <motion.div key="settings" className="page-stack" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}}>
+                <PageTitle eyebrow="ACCOUNT PREFERENCES" title="Account settings" subtitle="Update your Northstar sign-in password."/>
+                <div className="surface-card settings-panel"><div className="card-heading"><div><h3>Change password</h3><p>Use your current password to set a new one.</p></div><KeyRound size={19}/></div><form className="password-change-form" onSubmit={changePassword}><label>Current password<input type="password" autoComplete="current-password" value={accountPassword.currentPassword} onChange={e=>setAccountPassword({...accountPassword,currentPassword:e.target.value})} required/></label><label>New password<input type="password" autoComplete="new-password" minLength={8} value={accountPassword.newPassword} onChange={e=>setAccountPassword({...accountPassword,newPassword:e.target.value})} required/></label><button className="button-primary">Update password</button></form></div>
+              </motion.div>
+            )}
+            {!['Overview', 'Employees', 'Analytics', 'Entitlements', 'Admin', 'Settings'].includes(tab) && (
               <motion.div key={tab} className="page-stack" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><PageTitle eyebrow="WORKSPACE" title={tab} subtitle="This workspace section is ready for a future enhancement." /><div className="surface-card coming-soon"><span><Sparkles size={25} /></span><h2>More workspace tools are coming</h2><p>Employee management, directory insights and entitlements are available now.</p><button className="button-primary" onClick={() => setTab('Overview')}>Back to overview</button></div></motion.div>
             )}
           </AnimatePresence>
