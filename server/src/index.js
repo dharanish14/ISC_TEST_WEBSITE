@@ -8,7 +8,7 @@ const app = express();
 const port = process.env.PORT || 4000;
 const here = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.resolve(here, "../../client/dist");
-app.use(cors({ origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(",").map(x=>x.trim()) : true }));
+if (process.env.CORS_ORIGIN) app.use(cors({ origin: process.env.CORS_ORIGIN.split(",").map(x=>x.trim()), credentials: true }));
 app.use(express.json({ limit: "1mb" }));
 
 
