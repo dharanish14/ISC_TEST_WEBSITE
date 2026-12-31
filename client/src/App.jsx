@@ -37,6 +37,8 @@ function App() {
   const [loginPass, setLoginPass] = useState('');
   const [loginError, setLoginError] = useState('');
   const [loginBusy, setLoginBusy] = useState(false);
+  const [passwordFocused, setPasswordFocused] = useState(false);
+  const [mascotLook, setMascotLook] = useState({ x: 0, y: 0 });
   const [stats, setStats] = useState(null);
   const [ents, setEnts] = useState([]);
   const [search, setSearch] = useState('');
@@ -144,7 +146,7 @@ function App() {
   ];
 
   if (!authReady) return <div className="auth-screen"><div className="auth-card"><div className="brand-mark"><ShieldCheck size={23}/></div><h1>Northstar</h1><p>Checking your secure session…</p></div></div>;
-  if (!auth) return <div className="auth-screen"><form className="auth-card" onSubmit={signIn}><div className="brand-mark"><ShieldCheck size={23}/></div><div className="page-eyebrow">IDENTITY CONSOLE</div><h1>Welcome back</h1><p>Sign in to access your workforce workspace.</p><label>Username<input autoComplete="username" value={loginUser} onChange={e=>setLoginUser(e.target.value)} required /></label><label>Password<input type="password" autoComplete="current-password" value={loginPass} onChange={e=>setLoginPass(e.target.value)} required /></label>{loginError&&<div className="auth-error">{loginError}</div>}<button className="button-primary" disabled={loginBusy}>{loginBusy?'Signing in…':'Sign in securely'}</button><small>Protected by secure, HTTP-only session cookies.</small></form></div>;
+  if (!auth) return <div className="auth-screen auth-screen-premium"><div className="auth-ambient ambient-one"/><div className="auth-ambient ambient-two"/><div className="auth-stars" aria-hidden="true"/><form className="auth-card auth-card-glass" onSubmit={signIn} onMouseMove={event=>{const r=event.currentTarget.getBoundingClientRect();setMascotLook({x:Math.max(-1,Math.min(1,((event.clientX-r.left)/r.width-.5)*2)),y:Math.max(-1,Math.min(1,((event.clientY-r.top)/r.height-.5)*2))})}} onMouseLeave={()=>setMascotLook({x:0,y:0})}><div className="mascot-stage"><LoginMascot look={mascotLook} sneaking={passwordFocused}/><span className="mascot-sparkle sparkle-a">✦</span><span className="mascot-sparkle sparkle-b">✧</span></div><div className="auth-brandline"><span className="brand-mark"><ShieldCheck size={22}/></span><span><b>northstar</b><small>IDENTITY CONSOLE</small></span></div><div className="page-eyebrow">YOUR WORKSPACE AWAITS</div><h1>Welcome back<span className="auth-title-dot">.</span></h1><p className="auth-subtitle">Sign in to your workforce identity console.</p><label>Username<input autoComplete="username" value={loginUser} onChange={e=>setLoginUser(e.target.value)} placeholder="Enter your username" required /></label><label>Password<input type="password" autoComplete="current-password" value={loginPass} onFocus={()=>setPasswordFocused(true)} onBlur={()=>setPasswordFocused(false)} onChange={e=>setLoginPass(e.target.value)} placeholder="Enter your password" required /></label>{loginError&&<div className="auth-error">{loginError}</div>}<button className="button-primary auth-submit" disabled={loginBusy}>{loginBusy?'Signing in…':'Sign in securely'}<span aria-hidden="true">↗</span></button><small className="auth-footnote"><ShieldCheck size={13}/> Protected by secure, HTTP-only session cookies.</small></form></div>;
 
   return (
     <div className={`app-shell ${theme}`}>
@@ -288,6 +290,22 @@ function App() {
       <AnimatePresence>{toast && <motion.div className="toast-message" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}><Check size={17} />{toast}</motion.div>}</AnimatePresence>
     </div>
   );
+}
+
+
+function LoginMascot({ look, sneaking }) {
+  const px = look.x * 5;
+  const py = look.y * 3;
+  return <svg className={`login-mascot ${sneaking ? 'is-sneaking' : ''}`} viewBox="0 0 240 190" role="img" aria-label="A curious little fox watching the cursor">
+    <defs><linearGradient id="foxFur" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ffbd83"/><stop offset="1" stopColor="#e77b62"/></linearGradient><linearGradient id="foxCream" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fff4df"/><stop offset="1" stopColor="#f4d9bd"/></linearGradient><filter id="foxShadow"><feGaussianBlur stdDeviation="5"/></filter></defs>
+    <ellipse cx="120" cy="174" rx="76" ry="9" fill="#37285b" opacity=".13" filter="url(#foxShadow)"/>
+    <g className="fox-body"><path d="M70 132 Q45 121 43 145 Q41 168 70 165 Q91 163 95 147" fill="#d96e5c"/><path d="M56 145 Q44 149 54 158 Q68 164 78 153" fill="#fff0d9"/><ellipse cx="120" cy="142" rx="54" ry="35" fill="url(#foxFur)"/><ellipse cx="120" cy="148" rx="29" ry="24" fill="url(#foxCream)"/><ellipse cx="91" cy="165" rx="18" ry="8" fill="#f5c29a"/><ellipse cx="149" cy="165" rx="18" ry="8" fill="#f5c29a"/></g>
+    <g className="fox-head"><path d="M73 68 L65 20 Q88 29 101 51 Q120 43 139 51 Q154 29 176 20 L168 71 Q183 91 170 119 Q154 145 120 143 Q86 145 70 119 Q57 91 73 68Z" fill="url(#foxFur)" stroke="#d96e5c" strokeWidth="2"/><path d="M73 31 L88 58 L76 68Z" fill="#8f5360" opacity=".8"/><path d="M168 31 L153 58 L165 68Z" fill="#8f5360" opacity=".8"/><path d="M82 112 Q91 88 120 91 Q149 88 158 112 Q146 137 120 137 Q94 137 82 112Z" fill="url(#foxCream)"/>
+      <g className="fox-eye" style={{transform:`translate(${px}px,${py}px)`}}><ellipse cx="98" cy="91" rx="10" ry="13" fill="#fff"/><ellipse cx="142" cy="91" rx="10" ry="13" fill="#fff"/><ellipse cx="100" cy="93" rx="5" ry="7" fill="#392d43"/><ellipse cx="144" cy="93" rx="5" ry="7" fill="#392d43"/><circle cx="102" cy="90" r="2" fill="#fff"/><circle cx="146" cy="90" r="2" fill="#fff"/></g>
+      <path className="fox-lid" d="M86 91 Q98 75 110 91 Q98 101 86 91Z M130 91 Q142 75 154 91 Q142 101 130 91Z" fill="#d96e5c"/><path d="M113 111 Q120 105 127 111 Q120 119 113 111Z" fill="#593746"/><path d="M120 119 Q114 127 108 121 M120 119 Q126 127 132 121" fill="none" stroke="#9d5a59" strokeWidth="2" strokeLinecap="round"/><circle cx="84" cy="111" r="5" fill="#ef9b8b" opacity=".55"/><circle cx="156" cy="111" r="5" fill="#ef9b8b" opacity=".55"/>
+      <path className="sneak-lid" d="M86 88 Q98 81 110 88 L110 98 Q98 102 86 98Z M130 88 Q142 81 154 88 L154 98 Q142 102 130 98Z" fill="#d96e5c"/>
+    </g><path d="M89 165 Q120 174 151 165" fill="none" stroke="#c96b5c" strokeWidth="3" strokeLinecap="round" opacity=".5"/>
+  </svg>;
 }
 
 function PageTitle({ eyebrow, title, subtitle, actions }) {
