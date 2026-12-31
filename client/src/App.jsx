@@ -229,7 +229,8 @@ function App() {
               {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}<span>{theme === 'light' ? 'Dark' : 'Light'} mode</span>
             </button>
             <button className="notification-button" aria-label="Notifications" onClick={()=>auth.role==='admin'&&setTab('Admin')}><Bell size={18} />{auth.role==='admin'&&<i />}</button>
-            <div className="top-avatar">DC</div>
+            <button className="top-signout" onClick={signOut} title="Log out of Northstar"><LogOut size={16}/><span>Log out</span></button>
+            <div className="top-avatar" title={auth.username}>{auth.username.slice(0,2).toUpperCase()}</div>
           </div>
         </header>
 
