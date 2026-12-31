@@ -14,7 +14,7 @@ app.use(express.json({ limit: "1mb" }));
 const fields = ["username","employeeId","firstname","lastname","preferredName","email","department","location","employeeType","company","description","status"];
 const clean = x => String(x ?? "").trim();
 const normalize = (x, old = {}) => Object.fromEntries(fields.map(k => [k, clean(x[k] ?? old[k] ?? "")]));
-const validate = e => !e.username ? "Username is required." : !e.firstname ? "First name is required." : !/^\\S+@\\S+\\.\\S+$/.test(e.email) ? "Valid email is required." : !e.department ? "Department is required." : null;
+const validate = e => !e.username ? "Username is required." : !e.firstname ? "First name is required." : !/^\S+@\S+\.\S+$/.test(e.email) ? "Valid email is required." : !e.department ? "Department is required." : null;
 const values = e => [e.username,e.employeeId,e.firstname,e.lastname,e.preferredName,e.email,e.department,e.location,e.employeeType,e.company,e.description || `${e.employeeType} - ${e.department}`,e.status || "active"];
 
 app.get("/api/health", async (_q,s) => {
@@ -33,7 +33,7 @@ app.get("/api/stats", async (_q,s) => {
 app.get("/api/employees", async (q,s) => {
   const search=clean(q.query.search), dep=clean(q.query.department), status=clean(q.query.status).toLowerCase();
   const clauses=[], params=[];
-  if(search){params.push(`%${search}%`);clauses.push(`(username ILIKE $ ${params.length} OR employee_id ILIKE $${params.length} OR firstname ILIKE $${params.length} OR lastname ILIKE $${params.length} OR email ILIKE $${params.length} OR department ILIKE $${params.length} OR company ILIKE $${params.length})`.replace("$ ","$"));}
+  if(search){params.push(`%${search}%`);clauses.push(`(username ILIKE ${params.length} OR employee_id ILIKE ${params.length} OR firstname ILIKE ${params.length} OR lastname ILIKE ${params.length} OR email ILIKE ${params.length} OR department ILIKE ${params.length} OR company ILIKE ${params.length})`);}
   if(dep && dep!=="All departments"){params.push(dep);clauses.push(`department=$${params.length}`);}
   if(status && status!=="all"){params.push(status);clauses.push(`LOWER(status)=$${params.length}`);}
   const where=clauses.length?` WHERE ${clauses.join(" AND ")}`:"";
