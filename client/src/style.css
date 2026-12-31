@@ -154,3 +154,19 @@
 .surface-card{animation:ns-enter .48s both,dashboard-glass-breathe 8s ease-in-out infinite}
 @media(max-width:600px){.admin-summary-grid{grid-template-columns:1fr 1fr}.registration-row{align-items:flex-start;flex-wrap:wrap}.registration-details{width:calc(100% - 55px)}.registration-actions{width:100%;padding-left:52px}.signout-button span{display:none}.signout-button{padding:8px}}
 @media(prefers-reduced-motion:reduce){.surface-card,.metric-card,.admin-summary-card,.registration-row,.admin-notification{animation:none!important}}
+
+
+/* Enhanced liquid-glass dashboard layer */
+.top-signout{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 14px;border:1px solid #8d80ed55;border-radius:13px;background:linear-gradient(135deg,#ffffffb8,#eeeaff70);color:#6557c9;font-size:11px;font-weight:800;box-shadow:0 5px 18px #7869d51c,inset 0 1px 0 #ffffffd9;backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);transition:transform .25s,box-shadow .25s,background .25s;cursor:pointer}
+.top-signout:hover{transform:translateY(-3px);background:linear-gradient(135deg,#fff,#e8e2ff);box-shadow:0 10px 26px #7667e83b,inset 0 1px #fff}
+.top-signout:active{transform:translateY(0) scale(.97)}
+.app-shell:before{background:radial-gradient(ellipse at 82% 10%,#8b7cf02b,transparent 34%),radial-gradient(ellipse at 12% 86%,#36b99a20,transparent 32%),radial-gradient(ellipse at 55% 55%,#8cc9ee12,transparent 38%);animation:glass-atmosphere 16s ease-in-out infinite alternate}
+@keyframes glass-atmosphere{0%{transform:translate3d(-1.5%,0,0) scale(1)}50%{transform:translate3d(1%,1.5%,0) scale(1.035)}100%{transform:translate3d(0,-1%,0) scale(1.015)}}
+.surface-card,.metric-card,.welcome-banner,.directory-toolbar,.analytics-summary{position:relative;overflow:hidden;border-color:color-mix(in srgb,var(--border) 72%,#a99cf0)}
+.surface-card:after,.metric-card:after{content:"";position:absolute;inset:-120% -60%;pointer-events:none;background:linear-gradient(110deg,transparent 43%,#ffffff00 47%,#ffffff70 50%,#ffffff00 53%,transparent 58%);transform:translateX(-55%) rotate(8deg);animation:glass-sheen 9s ease-in-out infinite}
+@keyframes glass-sheen{0%,48%{transform:translateX(-58%) rotate(8deg);opacity:0}60%{opacity:.65}82%,100%{transform:translateX(58%) rotate(8deg);opacity:0}}
+.welcome-banner{background:linear-gradient(118deg,#f4f0ffbd 0%,#ffffff9e 44%,#e5fbf5b8 100%);border:1px solid #ffffffd9;box-shadow:0 22px 60px #7569bd1c,inset 0 1px 0 #fff;backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%)}
+.metric-card{background:linear-gradient(145deg,#ffffffc9,#f8f7ff9c 60%,#eaf8f5a8);border:1px solid #ffffffd9;backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%)}
+.surface-card{backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%)}
+@media(max-width:700px){.top-signout{width:39px;padding:0}.top-signout span{display:none}}
+@media(prefers-reduced-motion:reduce){.app-shell:before,.surface-card:after,.metric-card:after{animation:none!important}}
