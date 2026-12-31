@@ -11,6 +11,50 @@ const dist = path.resolve(here, "../../client/dist");
 app.use(cors({ origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(",").map(x=>x.trim()) : true }));
 app.use(express.json({ limit: "1mb" }));
 
+
+import crypto from "node:crypto";
+
+const authSecret = process.env.AUTH_SECRET;
+const adminUser = process.env.AUTH_ADMIN_USERNAME;
+const adminPass = process.env.AUTH_ADMIN_PASSWORD;
+const viewerUser = process.env.AUTH_VIEWER_USERNAME;
+const viewerPass = process.env.AUTH_VIEWER_PASSWORD;
+if (!authSecret || authSecret.length < 32 || !adminUser || !adminPass) {
+  throw new Error("Authentication is not configured. Set AUTH_SECRET (32+ chars), AUTH_ADMIN_USERNAME and AUTH_ADMIN_PASSWORD.");
+}
+const sign = value => crypto.createHmac("sha256", authSecret).update(value).digest("base64url");
+const issueToken = user => {
+  const payload = Buffer.from(JSON.stringify({sub:user.username,role:user.role,exp:Date.now()+8*60*60*1000})).toString("base64url");
+  return payload+"."+sign(payload);
+};
+const readToken = token => {
+  if (!token || !token.includes(".")) return null;
+  const [payload, signature] = token.split(".");
+  const expected = Buffer.from(sign(payload));
+  const actual = Buffer.from(signature || "");
+  if (expected.length !== actual.length || !crypto.timingSafeEqual(expected, actual)) return null;
+  try { const data=JSON.parse(Buffer.from(payload,"base64url").toString()); return data.exp>Date.now()?data:null; } catch { return null; }
+};
+const cookieOptions = "Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=28800";
+const requireAuth = (q,s,next) => {
+  const token=(q.headers.cookie||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("northstar_session="))?.slice(18);
+  const user=readToken(token);
+  if(!user)return s.status(401).json({error:"Authentication required"});
+  q.user=user; next();
+};
+const requireAdmin = (q,s,next) => q.user?.role==="admin" ? next() : s.status(403).json({error:"Administrator permission required"});
+app.post("/api/auth/login",(q,s)=>{
+  const {username,password}=q.body||{};
+  const validAdmin=username===adminUser && typeof password==="string" && password===adminPass;
+  const validViewer=!!viewerUser && !!viewerPass && username===viewerUser && typeof password==="string" && password===viewerPass;
+  if(!validAdmin&&!validViewer)return s.status(401).json({error:"Invalid username or password"});
+  const user={username,role:validAdmin?"admin":"viewer"};
+  s.setHeader("Set-Cookie","northstar_session="+issueToken(user)+"; "+cookieOptions);
+  s.json({user});
+});
+app.post("/api/auth/logout",(_q,s)=>{s.setHeader("Set-Cookie","northstar_session=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0");s.json({ok:true});});
+app.get("/api/auth/me",requireAuth,(q,s)=>s.json({user:{username:q.user.sub,role:q.user.role}}));
+
 const fields = ["username","employeeId","firstname","lastname","preferredName","email","department","location","employeeType","company","description","status"];
 const clean = x => String(x ?? "").trim();
 const normalize = (x, old = {}) => Object.fromEntries(fields.map(k => [k, clean(x[k] ?? old[k] ?? "")]));
@@ -21,6 +65,8 @@ app.get("/api/health", async (_q,s) => {
   try { const r=await query("SELECT COUNT(*)::int AS employees FROM employees"); s.json({status:"ok",database:"Neon PostgreSQL",employees:r.rows[0].employees}); }
   catch (e) { s.status(503).json({status:"error",error:"Database unavailable"}); }
 });
+app.use("/api", requireAuth);
+
 app.get("/api/stats", async (_q,s) => {
   const r=await query(`SELECT COUNT(*)::int AS total,
     COUNT(*) FILTER (WHERE status='active')::int AS active,
@@ -46,7 +92,7 @@ app.get("/api/employees/:id", async (q,s) => {
   const r=await query(`SELECT ${employeeColumns} FROM employees WHERE id=$1`,[q.params.id]);
   r.rowCount?s.json(mapEmployee(r.rows[0])):s.status(404).json({error:"Employee not found"});
 });
-app.post("/api/employees", async (q,s) => {
+app.post("/api/employees", requireAdmin, async (q,s) => {
   const e=normalize(q.body); e.status=e.status||"active";
   const err=validate(e); if(err)return s.status(400).json({error:err});
   try {
@@ -56,7 +102,7 @@ app.post("/api/employees", async (q,s) => {
     s.status(201).json(mapEmployee(r.rows[0]));
   } catch(err){ if(err.code==="23505")return s.status(409).json({error:"Username or email already exists"}); throw err; }
 });
-app.put("/api/employees/:id", async (q,s) => {
+app.put("/api/employees/:id", requireAdmin, async (q,s) => {
   const e=normalize(q.body), err=validate(e); if(err)return s.status(400).json({error:err});
   try {
     const r=await query(`UPDATE employees SET username=$1,employee_id=$2,firstname=$3,lastname=$4,preferred_name=$5,email=$6,department=$7,location=$8,employee_type=$9,company=$10,description=$11,status=$12,updated_at=NOW()
@@ -64,7 +110,7 @@ app.put("/api/employees/:id", async (q,s) => {
     r.rowCount?s.json(mapEmployee(r.rows[0])):s.status(404).json({error:"Employee not found"});
   } catch(err){if(err.code==="23505")return s.status(409).json({error:"Username or email already exists"});throw err;}
 });
-app.patch("/api/employees/:id", async (q,s) => {
+app.patch("/api/employees/:id", requireAdmin, async (q,s) => {
   const old=await query(`SELECT ${employeeColumns} FROM employees WHERE id=$1`,[q.params.id]);
   if(!old.rowCount)return s.status(404).json({error:"Employee not found"});
   const prior=mapEmployee(old.rows[0]), e=normalize(q.body,prior), err=validate(e); if(err)return s.status(400).json({error:err});
@@ -74,7 +120,7 @@ app.patch("/api/employees/:id", async (q,s) => {
     s.json(mapEmployee(r.rows[0]));
   } catch(err){if(err.code==="23505")return s.status(409).json({error:"Username or email already exists"});throw err;}
 });
-app.delete("/api/employees/:id", async (q,s) => {
+app.delete("/api/employees/:id", requireAdmin, async (q,s) => {
   const r=await query(`DELETE FROM employees WHERE id=$1 RETURNING ${employeeColumns}`,[q.params.id]);
   r.rowCount?s.json({message:"Deleted one employee",deleted:mapEmployee(r.rows[0])}):s.status(404).json({error:"Employee not found"});
 });
