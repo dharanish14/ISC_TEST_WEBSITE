@@ -43,6 +43,8 @@ function App() {
   const [accountPassword, setAccountPassword] = useState({ currentPassword: '', newPassword: '' });
   const [adminData, setAdminData] = useState({ registrations: [], notifications: [], unread: 0 });
   const [adminLoading, setAdminLoading] = useState(false);
+  const [serviceHealth, setServiceHealth] = useState(null);
+  const [healthLoading, setHealthLoading] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
   const [mascotLook, setMascotLook] = useState({ x: 0, y: 0 });
   const [stats, setStats] = useState(null);
@@ -109,6 +111,12 @@ function App() {
   const reviewRegistration = async (id,decision) => {
     try { await request(`/api/admin/registrations/${id}`,{method:'PATCH',body:JSON.stringify({decision})}); setToast(decision==='approve'?'Account approved':'Registration rejected'); await loadAdminData(); }
     catch(err){setToast(err.message);}
+  };
+  const checkServiceHealth = async () => {
+    setHealthLoading(true);
+    try { const result = await request('/api/health'); setServiceHealth(result); setToast('Connection check completed'); }
+    catch (err) { setServiceHealth({ status: 'error', error: err.message }); setToast(err.message); }
+    finally { setHealthLoading(false); }
   };
   const markNotificationsRead = async () => {
     try { await request('/api/admin/notifications/read',{method:'PATCH'}); await loadAdminData(); }
@@ -194,7 +202,7 @@ function App() {
           <div><b>northstar</b><small>IDENTITY CONSOLE</small></div>
           <button className="close-menu icon-button" onClick={() => setMenu(false)} aria-label="Close menu"><X /></button>
         </div>
-        <button className="workspace-switch">
+        <button className="workspace-switch" onClick={() => setToast('ABC Technologies is the only configured workspace.')} title="Current workspace">
           <span className="workspace-avatar">A</span>
           <span className="workspace-copy"><b>ABC Technologies</b><small>Workspace · Demo</small></span>
           <ChevronDown size={16} />
@@ -228,9 +236,9 @@ function App() {
             <button className="theme-toggle" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}>
               {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}<span>{theme === 'light' ? 'Dark' : 'Light'} mode</span>
             </button>
-            <button className="notification-button" aria-label="Notifications" onClick={()=>auth.role==='admin'&&setTab('Admin')}><Bell size={18} />{auth.role==='admin'&&<i />}</button>
+            <button className="notification-button" aria-label="Notifications" title={auth.role==='admin'?'Open registration notifications':'No notifications available'} onClick={()=>auth.role==='admin'?setTab('Admin'):setToast('You have no new notifications.')}><Bell size={18} />{auth.role==='admin'&&<i />}</button>
             <button className="top-signout" onClick={signOut} title="Log out of Northstar"><LogOut size={16}/><span>Log out</span></button>
-            <div className="top-avatar" title={auth.username}>{auth.username.slice(0,2).toUpperCase()}</div>
+            <button className="top-avatar top-avatar-button" title="Open account settings" onClick={()=>setTab('Settings')}>{auth.username.slice(0,2).toUpperCase()}</button>
           </div>
         </header>
 
@@ -315,7 +323,20 @@ function App() {
                 <div className="surface-card settings-panel"><div className="card-heading"><div><h3>Change password</h3><p>Use your current password to set a new one.</p></div><KeyRound size={19}/></div><form className="password-change-form" onSubmit={changePassword}><label>Current password<input type="password" autoComplete="current-password" value={accountPassword.currentPassword} onChange={e=>setAccountPassword({...accountPassword,currentPassword:e.target.value})} required/></label><label>New password<input type="password" autoComplete="new-password" minLength={8} value={accountPassword.newPassword} onChange={e=>setAccountPassword({...accountPassword,newPassword:e.target.value})} required/></label><button className="button-primary">Update password</button></form></div>
               </motion.div>
             )}
-            {!['Overview', 'Employees', 'Analytics', 'Entitlements', 'Admin', 'Settings'].includes(tab) && (
+            {tab === 'Integrations' && (
+              <motion.div key="integrations" className="page-stack" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}}>
+                <PageTitle eyebrow="CONNECTED SERVICES" title="Integrations" subtitle="Check the services currently powering this Northstar workspace." actions={<button className="button-outline" onClick={checkServiceHealth} disabled={healthLoading}><RefreshCw size={15}/> {healthLoading?'Checking…':'Test connection'}</button>}/>
+                <div className="integration-grid"><div className="surface-card integration-card"><span className="integration-symbol"><Database/></span><div><h3>Neon PostgreSQL</h3><p>Employee directory and account data store.</p></div><span className={`integration-status ${serviceHealth?.status==='error'?'failed':'healthy'}`}><i/>{serviceHealth?.status==='error'?'Connection issue':serviceHealth?.status==='ok'?'Connected':'Ready to test'}</span>{serviceHealth?.status==='ok'&&<small>{serviceHealth.employees} employee records · {serviceHealth.database}</small>}{serviceHealth?.status==='error'&&<small>{serviceHealth.error}</small>}</div>
+                <div className="surface-card integration-card"><span className="integration-symbol"><ShieldCheck/></span><div><h3>Northstar authentication</h3><p>Signed-in account and role-based access controls.</p></div><span className="integration-status healthy"><i/>Active</span><small>Signed in as {auth.username} · {auth.role} role</small></div></div>
+              </motion.div>
+            )}
+            {tab === 'Activity log' && (
+              <motion.div key="activity" className="page-stack" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}}>
+                <PageTitle eyebrow="WORKSPACE HISTORY" title="Activity log" subtitle="Recent account and workspace events." actions={<button className="button-outline" onClick={()=>auth.role==='admin'?setTab('Admin'):setToast('No additional activity is available for this account.')}><Bell size={15}/> View notifications</button>}/>
+                <div className="surface-card activity-panel"><div className="card-heading"><div><h3>Recent activity</h3><p>Registration reviews and account events are available to administrators.</p></div><Activity size={19}/></div>{auth.role==='admin'?adminData.notifications.length?adminData.notifications.map(item=><div className="admin-notification" key={item.id}><span className="notification-dot"/><div><b>{item.title}</b><small>{item.details}</small><small>{new Date(item.created_at).toLocaleString()}</small></div></div>):<div className="empty-state"><Activity/><b>No activity recorded yet</b><span>New registration events will appear here.</span></div>:<div className="empty-state"><ShieldCheck/><b>Administrator access required</b><span>Ask an administrator to review workspace activity.</span></div>}</div>
+              </motion.div>
+            )}
+            {!['Overview', 'Employees', 'Analytics', 'Entitlements', 'Admin', 'Settings', 'Integrations', 'Activity log'].includes(tab) && (
               <motion.div key={tab} className="page-stack" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><PageTitle eyebrow="WORKSPACE" title={tab} subtitle="This workspace section is ready for a future enhancement." /><div className="surface-card coming-soon"><span><Sparkles size={25} /></span><h2>More workspace tools are coming</h2><p>Employee management, directory insights and entitlements are available now.</p><button className="button-primary" onClick={() => setTab('Overview')}>Back to overview</button></div></motion.div>
             )}
           </AnimatePresence>
