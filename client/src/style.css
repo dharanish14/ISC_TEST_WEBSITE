@@ -479,3 +479,20 @@
 .app-shell.light .nav-link.active{background:linear-gradient(110deg,rgba(133,112,240,.25),rgba(104,204,190,.18))!important;border:1px solid rgba(255,255,255,.52)!important;backdrop-filter:blur(24px)!important}
 .app-shell.light .surface-card:hover,.app-shell.light .metric-card:hover{transform:translateY(-5px)!important;background:linear-gradient(145deg,rgba(255,255,255,.40),rgba(255,255,255,.19))!important;box-shadow:0 25px 60px rgba(54,61,120,.15),inset 0 1px #fff!important}
 @media(prefers-reduced-motion:reduce){.app-shell.light:before,.app-shell.light .surface-card:after,.app-shell.light .metric-card:after{animation:none!important}}
+
+
+.api-token-panel{margin-top:16px}
+.new-token-reveal{display:grid;gap:9px;margin-top:17px;padding:14px;border:1px solid #36b99a66;border-radius:12px;background:rgba(54,185,154,.09)}
+.new-token-reveal>b{font-size:11px;color:var(--text)}
+.new-token-reveal code{display:block;overflow-wrap:anywhere;padding:11px;border-radius:8px;background:rgba(20,25,45,.09);font-size:11px;user-select:all}
+.new-token-reveal .button-outline{justify-self:start;display:inline-flex;align-items:center;gap:7px}
+.new-token-reveal small{font-size:9px;color:var(--muted)}
+.api-token-list{margin-top:18px}
+.api-token-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 2px;border-top:1px solid var(--border)}
+.api-token-row>div{display:grid;gap:4px;min-width:0}
+.api-token-row b{font-size:11px;color:var(--text)}
+.api-token-row small{font-size:9px;color:var(--muted);overflow-wrap:anywhere}
+.api-token-row .danger-button{color:#c34e68;border-color:#d77b8b66}
+.app-shell.dark .new-token-reveal{background:rgba(54,185,154,.12);border-color:#36b99a66}
+.app-shell.dark .new-token-reveal code{background:rgba(0,0,0,.24);color:#e8f7f3}
+@media(max-width:600px){.api-token-row{align-items:flex-start}.api-token-row .danger-button{flex:none}}
