@@ -283,3 +283,46 @@
  .welcome-art{display:none!important}
  .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+
+
+/* Final glass theme: explicit, high-contrast translucent surfaces */
+.app-shell{isolation:isolate!important;overflow-x:hidden!important;background:linear-gradient(135deg,#e9e8fb 0%,#edf2fc 48%,#e1f4f1 100%)!important}
+.app-shell:before{content:"";position:fixed!important;inset:-12%!important;z-index:-1!important;pointer-events:none!important;opacity:1!important;filter:blur(38px)!important;background:radial-gradient(ellipse at 12% 15%,#9a86f66b,transparent 34%),radial-gradient(ellipse at 88% 18%,#71d8c65e,transparent 33%),radial-gradient(ellipse at 58% 92%,#8ea9f34f,transparent 38%)!important;animation:workspace-aurora 22s ease-in-out infinite alternate!important}
+.app-shell .sidebar{background:rgba(255,255,255,.53)!important;border-right:1px solid rgba(255,255,255,.82)!important;box-shadow:12px 0 42px rgba(53,55,111,.09),inset -1px 0 rgba(255,255,255,.6)!important;backdrop-filter:blur(30px) saturate(175%)!important;-webkit-backdrop-filter:blur(30px) saturate(175%)!important}
+.app-shell .topbar{background:rgba(255,255,255,.48)!important;border-bottom:1px solid rgba(255,255,255,.8)!important;box-shadow:0 9px 35px rgba(55,61,112,.07)!important;backdrop-filter:blur(28px) saturate(180%)!important;-webkit-backdrop-filter:blur(28px) saturate(180%)!important}
+.app-shell .page-content{background:transparent!important}
+.app-shell .welcome-banner{background:linear-gradient(115deg,rgba(235,229,255,.72),rgba(255,255,255,.48) 48%,rgba(218,248,240,.68))!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 22px 65px rgba(87,75,160,.13),inset 0 1px 0 rgba(255,255,255,.95)!important;backdrop-filter:blur(28px) saturate(175%)!important;-webkit-backdrop-filter:blur(28px) saturate(175%)!important}
+.app-shell .surface-card,.app-shell .metric-card,.app-shell .analytics-summary,.app-shell .directory-toolbar,.app-shell .admin-summary-card,.app-shell .settings-panel{background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(255,255,255,.39))!important;border:1px solid rgba(255,255,255,.88)!important;box-shadow:0 14px 40px rgba(64,68,120,.10),inset 0 1px 0 rgba(255,255,255,.92)!important;backdrop-filter:blur(26px) saturate(175%)!important;-webkit-backdrop-filter:blur(26px) saturate(175%)!important}
+.app-shell .metric-card{border-radius:20px!important}
+.app-shell .surface-card:hover,.app-shell .metric-card:hover{transform:translateY(-4px)!important;box-shadow:0 23px 50px rgba(79,72,153,.17),inset 0 1px 0 #fff!important;border-color:rgba(163,148,255,.8)!important}
+.app-shell .workspace-switch,.app-shell .connection-card,.app-shell .profile{background:rgba(255,255,255,.38)!important;border-color:rgba(255,255,255,.72)!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important}
+.app-shell .nav-link{transition:background .22s,transform .22s,color .22s!important}
+.app-shell .nav-link:hover{background:rgba(255,255,255,.58)!important;transform:translateX(3px)}
+.app-shell .nav-link.active{background:linear-gradient(110deg,rgba(137,119,239,.20),rgba(178,166,255,.34))!important;box-shadow:inset 3px 0 #806be9,0 8px 22px rgba(118,103,232,.12)!important}
+.app-shell .top-search,.app-shell .theme-toggle,.app-shell .notification-button,.app-shell .top-signout,.app-shell .top-avatar{background:rgba(255,255,255,.54)!important;border:1px solid rgba(255,255,255,.88)!important;box-shadow:0 7px 22px rgba(55,61,112,.08),inset 0 1px #fff!important;backdrop-filter:blur(20px) saturate(160%)!important;-webkit-backdrop-filter:blur(20px) saturate(160%)!important}
+.app-shell .top-avatar-button{cursor:pointer;transition:transform .2s,box-shadow .2s}
+.app-shell .top-avatar-button:hover{transform:translateY(-2px) scale(1.06);box-shadow:0 8px 20px rgba(118,103,232,.25)!important}
+.app-shell button:not(:disabled){transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+.app-shell button:focus-visible{outline:3px solid rgba(118,103,232,.45)!important;outline-offset:3px!important}
+.integration-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.integration-card{padding:22px;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center}
+.integration-symbol{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:var(--accent);background:var(--accent-soft)}
+.integration-card h3{margin:0 0 5px;font:700 14px Manrope;color:var(--text)}
+.integration-card p,.integration-card small{margin:0;color:var(--muted);font-size:10px;line-height:1.5}
+.integration-card .integration-status{grid-column:2;display:inline-flex;align-items:center;gap:7px;font-size:10px;font-weight:700}
+.integration-status i{width:7px;height:7px;border-radius:50%;background:#2fb995;box-shadow:0 0 0 4px #2fb99520}
+.integration-status.failed i{background:#dc637b;box-shadow:0 0 0 4px #dc637b20}
+.integration-status.failed{color:#bd4963}.integration-status.healthy{color:#218b72}
+.integration-card small{grid-column:2}
+.activity-panel{padding:20px}
+.app-shell.dark{background:linear-gradient(135deg,#101426 0%,#171d35 52%,#102b31 100%)!important}
+.app-shell.dark:before{background:radial-gradient(ellipse at 12% 15%,#8069db55,transparent 34%),radial-gradient(ellipse at 88% 18%,#36b9a45c,transparent 33%),radial-gradient(ellipse at 58% 92%,#526bb34f,transparent 38%)!important}
+.app-shell.dark .sidebar{background:rgba(20,25,44,.70)!important;border-color:rgba(255,255,255,.12)!important}
+.app-shell.dark .topbar{background:rgba(20,25,44,.64)!important;border-color:rgba(255,255,255,.13)!important}
+.app-shell.dark .welcome-banner{background:linear-gradient(115deg,rgba(68,55,115,.72),rgba(35,42,70,.58) 48%,rgba(24,73,70,.65))!important;border-color:rgba(255,255,255,.18)!important}
+.app-shell.dark .surface-card,.app-shell.dark .metric-card,.app-shell.dark .analytics-summary,.app-shell.dark .directory-toolbar,.app-shell.dark .admin-summary-card,.app-shell.dark .settings-panel{background:linear-gradient(145deg,rgba(42,47,75,.78),rgba(26,37,61,.62))!important;border-color:rgba(255,255,255,.16)!important;box-shadow:0 16px 45px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.17)!important}
+.app-shell.dark .workspace-switch,.app-shell.dark .connection-card,.app-shell.dark .profile{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.13)!important}
+.app-shell.dark .top-search,.app-shell.dark .theme-toggle,.app-shell.dark .notification-button,.app-shell.dark .top-signout,.app-shell.dark .top-avatar{background:rgba(255,255,255,.09)!important;border-color:rgba(255,255,255,.18)!important;color:#eae8ff!important}
+.app-shell.dark .nav-link:hover{background:rgba(255,255,255,.08)!important}
+@media(max-width:760px){.integration-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.app-shell:before{animation:none!important}.app-shell .surface-card,.app-shell .metric-card,.app-shell .nav-link{transition:none!important}}
