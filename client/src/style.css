@@ -326,3 +326,70 @@
 .app-shell.dark .nav-link:hover{background:rgba(255,255,255,.08)!important}
 @media(max-width:760px){.integration-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.app-shell:before{animation:none!important}.app-shell .surface-card,.app-shell .metric-card,.app-shell .nav-link{transition:none!important}}
+
+
+/* Light mode glass — deliberately visible on pale backgrounds */
+.app-shell.light{
+  isolation:isolate!important;
+  background:linear-gradient(135deg,#e8eaff 0%,#e9f0ff 42%,#ddf4ef 100%)!important;
+  color:#252744!important;
+}
+.app-shell.light:before{
+  content:""!important;position:fixed!important;inset:-10%!important;z-index:0!important;
+  pointer-events:none!important;opacity:1!important;filter:blur(42px)!important;
+  background:
+    radial-gradient(ellipse at 12% 12%,rgba(126,101,237,.30),transparent 32%),
+    radial-gradient(ellipse at 88% 18%,rgba(61,190,173,.25),transparent 31%),
+    radial-gradient(ellipse at 52% 90%,rgba(120,151,242,.22),transparent 38%)!important;
+  animation:workspace-aurora 24s ease-in-out infinite alternate!important;
+}
+.app-shell.light>.sidebar,.app-shell.light>.main-area{position:relative;z-index:1}
+.app-shell.light>.sidebar{
+  background:linear-gradient(155deg,rgba(255,255,255,.72),rgba(246,247,255,.55) 55%,rgba(226,248,244,.60))!important;
+  border-right:1px solid rgba(255,255,255,.95)!important;
+  box-shadow:12px 0 42px rgba(65,69,130,.11),inset -1px 0 rgba(255,255,255,.9)!important;
+  backdrop-filter:blur(34px) saturate(190%)!important;-webkit-backdrop-filter:blur(34px) saturate(190%)!important;
+}
+.app-shell.light .topbar{
+  background:rgba(255,255,255,.62)!important;
+  border-bottom:1px solid rgba(255,255,255,.95)!important;
+  box-shadow:0 10px 35px rgba(61,68,125,.09)!important;
+  backdrop-filter:blur(32px) saturate(190%)!important;-webkit-backdrop-filter:blur(32px) saturate(190%)!important;
+}
+.app-shell.light .welcome-banner{
+  background:linear-gradient(118deg,rgba(219,211,255,.78),rgba(255,255,255,.58) 48%,rgba(203,242,232,.78))!important;
+  border:1px solid rgba(255,255,255,.98)!important;
+  box-shadow:0 24px 65px rgba(87,75,160,.16),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.55)!important;
+  backdrop-filter:blur(32px) saturate(185%)!important;-webkit-backdrop-filter:blur(32px) saturate(185%)!important;
+}
+.app-shell.light .surface-card,
+.app-shell.light .metric-card,
+.app-shell.light .analytics-summary,
+.app-shell.light .directory-toolbar,
+.app-shell.light .admin-summary-card,
+.app-shell.light .settings-panel{
+  background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(255,255,255,.48) 58%,rgba(231,242,255,.56))!important;
+  border:1px solid rgba(255,255,255,.98)!important;
+  box-shadow:0 16px 44px rgba(62,68,128,.12),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.65)!important;
+  backdrop-filter:blur(32px) saturate(185%)!important;-webkit-backdrop-filter:blur(32px) saturate(185%)!important;
+}
+.app-shell.light .workspace-switch,
+.app-shell.light .connection-card,
+.app-shell.light .profile,
+.app-shell.light .top-search,
+.app-shell.light .theme-toggle,
+.app-shell.light .notification-button,
+.app-shell.light .top-signout,
+.app-shell.light .top-avatar{
+  background:rgba(255,255,255,.64)!important;
+  border-color:rgba(255,255,255,.98)!important;
+  box-shadow:0 8px 24px rgba(62,68,128,.10),inset 0 1px #fff!important;
+  backdrop-filter:blur(24px) saturate(180%)!important;-webkit-backdrop-filter:blur(24px) saturate(180%)!important;
+}
+.app-shell.light .connection-card{background:linear-gradient(135deg,rgba(226,220,255,.72),rgba(224,248,242,.68))!important}
+.app-shell.light .nav-link:hover{background:rgba(255,255,255,.68)!important;box-shadow:0 5px 18px rgba(64,68,128,.08)}
+.app-shell.light .nav-link.active{background:linear-gradient(110deg,rgba(139,119,239,.25),rgba(111,208,190,.19))!important;border:1px solid rgba(255,255,255,.72);box-shadow:inset 3px 0 #806be9,0 9px 22px rgba(118,103,232,.14)!important}
+.app-shell.light .surface-card:hover,.app-shell.light .metric-card:hover{box-shadow:0 24px 54px rgba(79,72,153,.18),inset 0 1px 0 #fff!important}
+.app-shell.light .top-search input,.app-shell.light .filter-search input{color:#252744!important}
+.app-shell.light .top-search input::placeholder{color:#737b98!important}
+.app-shell.light .app-footer{color:#69718d!important}
