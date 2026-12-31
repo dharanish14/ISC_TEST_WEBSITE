@@ -66,3 +66,53 @@
 .auth-card .button-primary{height:44px;justify-content:center;margin-top:5px}
 .auth-card small{font-size:10px;color:#969bad;text-align:center;margin-top:5px}
 .auth-error{padding:10px 12px;border-radius:9px;background:#fff0f1;color:#bd4053;font-size:11px}
+
+
+/* Interactive glass login + curious fox mascot */
+.auth-screen-premium{position:relative;isolation:isolate;overflow:hidden;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#3c2c73 0%,#17152e 42%,#0b1020 100%);padding:38px 20px}
+.auth-screen-premium:before,.auth-screen-premium:after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(3px);pointer-events:none}
+.auth-screen-premium:before{width:460px;height:460px;left:-180px;top:10%;background:radial-gradient(circle,#8b5cf655,transparent 68%);animation:auth-drift 14s ease-in-out infinite alternate}
+.auth-screen-premium:after{width:520px;height:520px;right:-220px;bottom:-180px;background:radial-gradient(circle,#28c7b455,transparent 68%);animation:auth-drift 17s ease-in-out infinite alternate-reverse}
+.auth-ambient{position:absolute;z-index:-1;border-radius:50%;filter:blur(1px);pointer-events:none}
+.ambient-one{width:8px;height:8px;left:19%;top:24%;background:#d5c8ff;box-shadow:0 0 25px 8px #a78bfa66;animation:auth-twinkle 3s ease-in-out infinite}
+.ambient-two{width:6px;height:6px;right:18%;top:68%;background:#9df7e8;box-shadow:0 0 24px 7px #34d39955;animation:auth-twinkle 4s ease-in-out infinite reverse}
+.auth-stars{position:absolute;inset:0;z-index:-1;opacity:.38;background-image:radial-gradient(#fff 1px,transparent 1px),radial-gradient(#b9a7ff 1px,transparent 1px);background-size:83px 83px,127px 127px;background-position:0 0,38px 55px;mask-image:linear-gradient(transparent,#000 25%,#000 80%,transparent)}
+.auth-card-glass{position:relative;width:min(430px,100%);gap:13px;padding:25px 34px 29px;border:1px solid #ffffff38;border-radius:28px;background:linear-gradient(145deg,#ffffff20,#ffffff0a);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);box-shadow:0 30px 100px #0007,inset 0 1px #ffffff35;animation:auth-card-arrive .9s cubic-bezier(.16,1,.3,1) both}
+.auth-card-glass:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,#ffffff88,#ffffff08 35%,#a78bfa55 70%,#5eead455);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.mascot-stage{height:155px;display:grid;place-items:center;position:relative;margin:-8px 0 -1px}
+.login-mascot{width:210px;height:170px;overflow:visible;filter:drop-shadow(0 13px 20px #05081655);animation:fox-hover 4.8s ease-in-out infinite;transform-origin:50% 85%}
+.fox-head{transform-origin:120px 115px;animation:fox-curious 5.5s ease-in-out infinite}
+.fox-body{transform-origin:120px 150px}
+.fox-eye{transition:transform .12s ease-out}
+.fox-lid{opacity:0;transition:opacity .18s ease}
+.sneak-lid{opacity:0;transform:translateY(-3px);transition:opacity .22s ease,transform .22s ease}
+.is-sneaking .fox-lid{opacity:.18}
+.is-sneaking .sneak-lid{opacity:1;transform:translateY(0)}
+.is-sneaking .fox-head{animation:fox-sneak 2.2s ease-in-out infinite}
+.mascot-sparkle{position:absolute;color:#d9ccff;text-shadow:0 0 14px #c4b5fd;animation:auth-twinkle 2.5s ease-in-out infinite}
+.sparkle-a{top:22px;right:76px;font-size:20px}.sparkle-b{left:80px;bottom:24px;font-size:15px;animation-delay:-1.2s}
+.auth-brandline{display:flex;align-items:center;gap:11px;margin:0 0 4px}
+.auth-brandline .brand-mark{width:42px;height:42px;flex:none;background:linear-gradient(145deg,#a78bfa,#6d5ce8);color:white;box-shadow:0 8px 24px #8b5cf655}
+.auth-brandline b,.auth-brandline small{display:block}.auth-brandline b{font:800 18px Manrope;letter-spacing:-.5px;color:#fff}.auth-brandline small{font-size:8px;letter-spacing:2px;color:#c5bddf;margin-top:3px}
+.auth-card-glass .page-eyebrow{color:#bbaaff;font-size:9px;letter-spacing:1.8px}
+.auth-card-glass h1{font:800 31px Manrope;color:#fff;letter-spacing:-1.1px}
+.auth-title-dot{color:#9d8aff}
+.auth-card-glass .auth-subtitle{font-size:12px;line-height:1.5;color:#c1c0d5;margin:-6px 0 6px}
+.auth-card-glass label{color:#e1def1;font-size:10px;letter-spacing:.2px;gap:8px}
+.auth-card-glass input{height:47px;border:1px solid #ffffff2b;border-radius:12px;background:#10152c88;color:#fff;padding:0 14px;font-size:12px;transition:border .25s,box-shadow .25s,background .25s}
+.auth-card-glass input::placeholder{color:#8888a6}
+.auth-card-glass input:focus{border-color:#a99aff;background:#171b38c9;box-shadow:0 0 0 4px #a78bfa20,0 0 22px #8b5cf522}
+.auth-card-glass .auth-submit{height:48px;justify-content:space-between;margin-top:5px;padding:0 17px;border:1px solid #b8aaff;background:linear-gradient(110deg,#8b75f0,#6c5bd7 55%,#4e8fbe);box-shadow:0 10px 28px #7667e855;font-size:12px;letter-spacing:.15px}
+.auth-card-glass .auth-submit:hover{transform:translateY(-3px);box-shadow:0 15px 35px #7667e877;filter:saturate(1.18)}
+.auth-card-glass .auth-submit span{font-size:19px;transition:transform .25s}.auth-card-glass .auth-submit:hover span{transform:translate(3px,-2px)}
+.auth-card-glass .auth-footnote{display:flex;align-items:center;justify-content:center;gap:6px;color:#a9a7c2;font-size:9px}
+.auth-card-glass .auth-footnote svg{color:#8ee4c9}
+.auth-card-glass .auth-error{background:#ff647322;border:1px solid #ff8d9b55;color:#ffc2ca}
+@keyframes auth-card-arrive{from{opacity:0;transform:translateY(28px) scale(.96);filter:blur(8px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes auth-drift{from{transform:translate3d(-15px,-10px,0) scale(.92)}to{transform:translate3d(35px,25px,0) scale(1.12)}}
+@keyframes auth-twinkle{0%,100%{opacity:.35;transform:translateY(0) scale(.85)}50%{opacity:1;transform:translateY(-8px) scale(1.2)}}
+@keyframes fox-hover{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1deg)}}
+@keyframes fox-curious{0%,100%{transform:rotate(0)}32%{transform:rotate(-3deg)}68%{transform:rotate(2deg)}}
+@keyframes fox-sneak{0%,100%{transform:rotate(0) translateY(0)}45%{transform:rotate(-1deg) translateY(2px)}70%{transform:rotate(1deg) translateY(1px)}}
+@media(max-width:520px){.auth-screen-premium{padding:18px 14px}.auth-card-glass{padding:20px 23px 24px;border-radius:23px}.mascot-stage{height:135px}.login-mascot{width:180px;height:150px}.sparkle-a{right:48px}.sparkle-b{left:52px}}
+@media(prefers-reduced-motion:reduce){.auth-screen-premium:before,.auth-screen-premium:after,.login-mascot,.fox-head,.mascot-sparkle{animation:none!important}}
