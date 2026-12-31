@@ -43,6 +43,10 @@ function App() {
   const [accountPassword, setAccountPassword] = useState({ currentPassword: '', newPassword: '' });
   const [adminData, setAdminData] = useState({ registrations: [], notifications: [], unread: 0 });
   const [adminLoading, setAdminLoading] = useState(false);
+  const [apiTokens, setApiTokens] = useState([]);
+  const [apiTokenName, setApiTokenName] = useState('SailPoint ISC');
+  const [newApiToken, setNewApiToken] = useState('');
+  const [apiTokenBusy, setApiTokenBusy] = useState(false);
   const [serviceHealth, setServiceHealth] = useState(null);
   const [healthLoading, setHealthLoading] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
@@ -102,6 +106,23 @@ function App() {
       setToast(result.message); setAccountPassword({currentPassword:'',newPassword:''});
     } catch(err){setToast(err.message);}
   };
+  const loadApiTokens = async () => {
+    try { setApiTokens(await request('/api/admin/api-tokens')); }
+    catch(err){setToast(err.message);}
+  };
+  const createApiToken = async event => {
+    event.preventDefault(); setApiTokenBusy(true); setNewApiToken('');
+    try {
+      const result=await request('/api/admin/api-tokens',{method:'POST',body:JSON.stringify({name:apiTokenName})});
+      setNewApiToken(result.token); setApiTokenName('SailPoint ISC'); await loadApiTokens();
+      setToast('API token created. Copy it now; it will not be shown again.');
+    } catch(err){setToast(err.message);}
+    finally{setApiTokenBusy(false);}
+  };
+  const revokeApiToken = async id => {
+    try { await request(`/api/admin/api-tokens/${id}`,{method:'DELETE'}); setToast('API token revoked'); setNewApiToken(''); await loadApiTokens(); }
+    catch(err){setToast(err.message);}
+  };
   const loadAdminData = async () => {
     setAdminLoading(true);
     try { setAdminData(await request('/api/admin/registrations')); }
@@ -135,7 +156,7 @@ function App() {
     const timer = setTimeout(load, 180);
     return () => clearTimeout(timer);
   }, [search, dep, status, page, auth]);
-  useEffect(() => { if (auth?.role === 'admin' && (tab === 'Admin' || tab === 'Activity log')) loadAdminData(); }, [auth, tab]);
+  useEffect(() => { if (auth?.role === 'admin' && (tab === 'Admin' || tab === 'Activity log')) loadAdminData(); if (auth?.role === 'admin' && tab === 'Settings') loadApiTokens(); }, [auth, tab]);
 
   useEffect(() => {
     localStorage.setItem('northstar-theme', theme);
@@ -321,6 +342,8 @@ function App() {
               <motion.div key="settings" className="page-stack" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}}>
                 <PageTitle eyebrow="ACCOUNT PREFERENCES" title="Account settings" subtitle="Update your Northstar sign-in password."/>
                 <div className="surface-card settings-panel"><div className="card-heading"><div><h3>Change password</h3><p>Use your current password to set a new one.</p></div><KeyRound size={19}/></div><form className="password-change-form" onSubmit={changePassword}><label>Current password<input type="password" autoComplete="current-password" value={accountPassword.currentPassword} onChange={e=>setAccountPassword({...accountPassword,currentPassword:e.target.value})} required/></label><label>New password<input type="password" autoComplete="new-password" minLength={8} value={accountPassword.newPassword} onChange={e=>setAccountPassword({...accountPassword,newPassword:e.target.value})} required/></label><button className="button-primary">Update password</button></form></div>
+                {auth.role==='admin'&&<div className="surface-card settings-panel api-token-panel"><div className="card-heading"><div><h3>SailPoint API tokens</h3><p>Create a Bearer token for the Northstar Web Services connector. Tokens are displayed only once.</p></div><KeyRound size={19}/></div><form className="password-change-form" onSubmit={createApiToken}><label>Token name<input value={apiTokenName} onChange={e=>setApiTokenName(e.target.value)} maxLength={80} required placeholder="SailPoint ISC"/></label><button className="button-primary" disabled={apiTokenBusy}>{apiTokenBusy?'Generating…':'Generate API token'}</button></form>{newApiToken&&<div className="new-token-reveal"><b>Copy your new token now</b><code>{newApiToken}</code><button className="button-outline" onClick={()=>{navigator.clipboard?.writeText(newApiToken);setToast('Token copied');}}><Copy size={14}/> Copy token</button><small>This full token will not be displayed again. Store it securely in SailPoint.</small></div>}<div className="api-token-list">{apiTokens.length?apiTokens.map(item=><div className="api-token-row" key={item.id}><div><b>{item.name}</b><small>{item.token_prefix}•••• · Created {new Date(item.created_at).toLocaleDateString()}</small><small>{item.revoked_at?'Revoked':item.last_used_at?'Last used '+new Date(item.last_used_at).toLocaleString():'Not used yet'}</small></div>{!item.revoked_at&&<button className="button-outline danger-button" onClick={()=>revokeApiToken(item.id)}>Revoke</button>}</div>):<div className="empty-state"><KeyRound/><b>No API tokens yet</b><span>Generate one for SailPoint ISC.</span></div>}</div></div>}
+
               </motion.div>
             )}
             {tab === 'Integrations' && (
