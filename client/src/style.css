@@ -239,3 +239,18 @@
 .top-signout{color:#6557c9!important}
 .app-footer{color:#777d98}
 @media(prefers-reduced-motion:reduce){.auth-screen-premium:before,.auth-screen-premium:after,.auth-stars,.auth-card-glass:after,.mascot-stage:before,.mascot-stage:after,.login-mascot,.fox-head,.fox-body,.auth-submit,.auth-submit:before,.app-shell:before,.welcome-banner:after{animation:none!important}}
+
+
+/* Preserve the glass treatment when dark mode is selected */
+.app-shell.dark{background:linear-gradient(135deg,#111326 0%,#171a32 52%,#102b31 100%);color:#f1efff}
+.app-shell.dark:before{background:radial-gradient(ellipse at 15% 18%,#735cce55,transparent 34%),radial-gradient(ellipse at 86% 18%,#269d9460,transparent 32%),radial-gradient(ellipse at 58% 88%,#425da84d,transparent 38%)}
+.app-shell.dark .sidebar{background:linear-gradient(160deg,#1d2039d9,#171a32d1 58%,#123037d1)!important;border-color:#ffffff20!important}
+.app-shell.dark .topbar{background:#171a32b8!important;border-color:#ffffff1d!important}
+.app-shell.dark .surface-card,.app-shell.dark .metric-card,.app-shell.dark .analytics-summary,.app-shell.dark .directory-toolbar,.app-shell.dark .admin-summary-card,.app-shell.dark .settings-panel{background:linear-gradient(145deg,#292c49c9,#1b2540b8 55%,#173a3db8)!important;border-color:#ffffff24!important;box-shadow:0 16px 45px #0003,inset 0 1px #ffffff20!important}
+.app-shell.dark .welcome-banner{background:linear-gradient(120deg,#39305fc9,#252944c9 47%,#16423fc9)!important;border-color:#ffffff2b!important}
+.app-shell.dark .connection-card,.app-shell.dark .workspace-switch,.app-shell.dark .quick-action,.app-shell.dark .profile{background:#ffffff0b!important;border-color:#ffffff1b!important}
+.app-shell.dark .top-search,.app-shell.dark .theme-toggle,.app-shell.dark .notification-button,.app-shell.dark .top-signout,.app-shell.dark .top-avatar{background:#ffffff12!important;border-color:#ffffff26!important;color:#e6e1ff!important}
+.app-shell.dark .nav-link:hover{background:#ffffff12!important}
+.app-shell.dark .nav-link.active{background:linear-gradient(110deg,#806be955,#45b6a12c)!important}
+.app-shell.dark .surface-card h3,.app-shell.dark .metric-card strong,.app-shell.dark .welcome-banner h1,.app-shell.dark .section-heading h2{color:#f5f2ff}
+.app-shell.dark .surface-card p,.app-shell.dark .metric-card small,.app-shell.dark .welcome-banner p{color:#c0c2dc}
