@@ -254,3 +254,32 @@
 .app-shell.dark .nav-link.active{background:linear-gradient(110deg,#806be955,#45b6a12c)!important}
 .app-shell.dark .surface-card h3,.app-shell.dark .metric-card strong,.app-shell.dark .welcome-banner h1,.app-shell.dark .section-heading h2{color:#f5f2ff}
 .app-shell.dark .surface-card p,.app-shell.dark .metric-card small,.app-shell.dark .welcome-banner p{color:#c0c2dc}
+
+/* Layout regression fix: keep the sidebar fixed and the content column correctly offset. */
+.app-shell{display:block!important;position:relative;min-height:100vh;overflow-x:clip}
+.app-shell>.sidebar{position:fixed!important;z-index:30!important;inset:0 auto 0 0!important;width:252px!important;height:100vh!important;display:flex!important;flex-direction:column!important}
+.app-shell>.main-area{position:relative!important;z-index:1!important;margin-left:252px!important;min-width:0!important;width:calc(100% - 252px)!important;min-height:100vh}
+.app-shell>.main-area>.topbar{position:sticky!important;top:0!important;z-index:20!important;width:100%!important}
+.app-shell>.main-area>.page-content{width:100%;max-width:1500px;margin:0 auto;padding:31px clamp(18px,2.5vw,38px) 24px}
+.page-stack{width:100%;min-width:0}
+.metric-grid,.overview-lower,.admin-summary-grid{min-width:0}
+.surface-card,.metric-card,.welcome-banner,.chart-card,.analytics-summary,.directory-toolbar{min-width:0}
+@media(max-width:900px){
+ .app-shell>.sidebar{transform:translateX(-105%);transition:transform .28s ease!important}
+ .app-shell>.sidebar.show{transform:translateX(0)!important}
+ .app-shell>.main-area{margin-left:0!important;width:100%!important}
+ .app-shell>.main-area>.topbar{padding:0 18px!important}
+ .app-shell>.main-area>.page-content{padding:22px 18px!important}
+}
+@media(max-width:560px){
+ .app-shell>.main-area>.topbar{height:64px!important}
+ .topbar-right{gap:8px!important}
+ .top-search{width:min(42vw,180px)!important}
+ .top-signout{width:38px!important;padding:0!important}
+ .top-signout span{display:none!important}
+ .theme-toggle span{display:none!important}
+ .page-content{padding:17px 12px!important}
+ .welcome-banner{padding:22px 19px!important;min-height:0!important}
+ .welcome-art{display:none!important}
+ .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
