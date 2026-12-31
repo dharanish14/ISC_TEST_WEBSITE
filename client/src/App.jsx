@@ -1,0 +1,282 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  AreaChart, Area, BarChart, Bar, ResponsiveContainer, CartesianGrid,
+  XAxis, YAxis, Tooltip, PieChart, Pie, Cell
+} from 'recharts';
+import {
+  ShieldCheck, LayoutDashboard, Users, KeyRound, ChartNoAxesCombined,
+  Settings2, Search, Plus, Download, Bell, ChevronDown, ChevronLeft,
+  ChevronRight, MapPin, Pencil, Trash2, X, BriefcaseBusiness, Building2,
+  RefreshCw, Menu, Check, Database, UserRound, Sun, Moon, ArrowUpRight,
+  Sparkles, SlidersHorizontal, Activity, Mail, MoreHorizontal
+} from 'lucide-react';
+
+const blank = {
+  username: '', employeeId: '', firstname: '', lastname: '', preferredName: '',
+  email: '', department: 'IT', location: 'Chennai', employeeType: 'Employee',
+  company: 'ABC Technologies', description: '', status: 'active'
+};
+const palette = ['#7667E8', '#36B99A', '#F2A95B', '#E77AA7', '#5A9DEB', '#A18AEF'];
+
+async function request(url, opt = {}) {
+  const response = await fetch(url, {
+    ...opt,
+    headers: { 'Content-Type': 'application/json', ...(opt.headers || {}) }
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+function App() {
+  const [rows, setRows] = useState([]);
+  const [stats, setStats] = useState(null);
+  const [ents, setEnts] = useState([]);
+  const [search, setSearch] = useState('');
+  const [dep, setDep] = useState('All departments');
+  const [status, setStatus] = useState('all');
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [modal, setModal] = useState(false);
+  const [edit, setEdit] = useState(null);
+  const [form, setForm] = useState(blank);
+  const [deleting, setDeleting] = useState(null);
+  const [toast, setToast] = useState('');
+  const [tab, setTab] = useState('Overview');
+  const [menu, setMenu] = useState(false);
+  const [theme, setTheme] = useState(() => localStorage.getItem('northstar-theme') || 'light');
+  const limit = 8;
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const [employeeResult, statResult, entitlementResult] = await Promise.all([
+        request(`/api/employees?search=${encodeURIComponent(search)}&department=${encodeURIComponent(dep)}&status=${status}&page=${page}&limit=${limit}`),
+        request('/api/stats'), request('/api/entitlements')
+      ]);
+      setRows(employeeResult.data);
+      setTotal(employeeResult.total);
+      setStats(statResult);
+      setEnts(entitlementResult);
+      setError('');
+    } catch (err) { setError(err.message); }
+    finally { setLoading(false); }
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(load, 180);
+    return () => clearTimeout(timer);
+  }, [search, dep, status, page]);
+
+  useEffect(() => {
+    localStorage.setItem('northstar-theme', theme);
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(''), 3000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  const departments = useMemo(
+    () => ['All departments', ...(stats?.departments || []).map(item => item.name)],
+    [stats]
+  );
+  const pages = Math.max(1, Math.ceil(total / limit));
+  const openAdd = () => { setEdit(null); setForm(blank); setModal(true); };
+  const openEdit = employee => { setEdit(employee); setForm({ ...blank, ...employee }); setModal(true); };
+
+  const save = async event => {
+    event.preventDefault();
+    try {
+      const body = { ...form, description: form.description || `${form.employeeType} - ${form.department}` };
+      await request(edit ? `/api/employees/${edit.id}` : '/api/employees', {
+        method: edit ? 'PUT' : 'POST', body: JSON.stringify(body)
+      });
+      setModal(false); setToast(edit ? 'Employee updated successfully' : 'Employee added successfully');
+      await load();
+    } catch (err) { setToast(err.message); }
+  };
+
+  const remove = async () => {
+    try {
+      await request(`/api/employees/${deleting.id}`, { method: 'DELETE' });
+      setToast(`${deleting.firstname} deleted`); setDeleting(null); await load();
+    } catch (err) { setToast(err.message); }
+  };
+
+  const exportCsv = () => {
+    const keys = ['id', 'username', 'employeeId', 'firstname', 'lastname', 'preferredName', 'email', 'department', 'location', 'employeeType', 'company', 'description', 'status'];
+    const csv = [keys.join(','), ...rows.map(employee => keys.map(key => `"${String(employee[key] ?? '').replaceAll('"', '""')}"`).join(','))].join('\n');
+    const anchor = document.createElement('a');
+    anchor.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    anchor.download = 'employees.csv'; anchor.click(); URL.revokeObjectURL(anchor.href);
+  };
+
+  const navItems = [
+    { name: 'Overview', icon: LayoutDashboard },
+    { name: 'Employees', icon: Users },
+    { name: 'Analytics', icon: ChartNoAxesCombined },
+    { name: 'Entitlements', icon: KeyRound }
+  ];
+
+  return (
+    <div className={`app-shell ${theme}`}>
+      <aside className={`sidebar ${menu ? 'show' : ''}`}>
+        <div className="brand">
+          <div className="brand-mark"><ShieldCheck size={23} /></div>
+          <div><b>northstar</b><small>IDENTITY CONSOLE</small></div>
+          <button className="close-menu icon-button" onClick={() => setMenu(false)} aria-label="Close menu"><X /></button>
+        </div>
+        <button className="workspace-switch">
+          <span className="workspace-avatar">A</span>
+          <span className="workspace-copy"><b>ABC Technologies</b><small>Workspace · Demo</small></span>
+          <ChevronDown size={16} />
+        </button>
+        <div className="nav-caption">WORKSPACE</div>
+        <nav className="main-nav">
+          {navItems.map(({ name, icon: Icon }) => (
+            <button key={name} className={`nav-link ${tab === name ? 'active' : ''}`} onClick={() => { setTab(name); setMenu(false); }}>
+              <Icon size={18} /><span>{name}</span>
+              {name === 'Employees' && <em>{stats?.total ?? '—'}</em>}
+            </button>
+          ))}
+        </nav>
+        <div className="nav-caption manage-caption">MANAGE</div>
+        <nav className="main-nav">
+          <button className={`nav-link ${tab === 'Integrations' ? 'active' : ''}`} onClick={() => setTab('Integrations')}><Building2 size={18} /><span>Integrations</span></button>
+          <button className={`nav-link ${tab === 'Activity log' ? 'active' : ''}`} onClick={() => setTab('Activity log')}><Activity size={18} /><span>Activity log</span></button>
+          <button className={`nav-link ${tab === 'Settings' ? 'active' : ''}`} onClick={() => setTab('Settings')}><Settings2 size={18} /><span>Settings</span></button>
+        </nav>
+        <div className="sidebar-bottom">
+          <div className="connection-card"><div className="connection-top"><span><i /> SYSTEM STATUS</span><b>OPERATIONAL</b></div><strong>Employee service is ready</strong><small>JSON database · Demo workspace</small></div>
+          <div className="profile"><div className="profile-avatar">DC</div><span><b>Workspace admin</b><small>Demo account</small></span><MoreHorizontal size={18} /></div>
+        </div>
+      </aside>
+
+      <main className="main-area">
+        <header className="topbar">
+          <div className="topbar-left"><button className="hamb icon-button" onClick={() => setMenu(true)} aria-label="Open menu"><Menu /></button><div className="breadcrumb">Workspace <span>/</span> <b>{tab}</b></div></div>
+          <div className="topbar-right">
+            <label className="top-search"><Search size={16} /><input value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} placeholder="Search employees..." /></label>
+            <button className="theme-toggle" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}>
+              {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}<span>{theme === 'light' ? 'Dark' : 'Light'} mode</span>
+            </button>
+            <button className="notification-button" aria-label="Notifications"><Bell size={18} /><i /></button>
+            <div className="top-avatar">DC</div>
+          </div>
+        </header>
+
+        <section className="page-content">
+          <AnimatePresence mode="wait">
+            {tab === 'Overview' && (
+              <motion.div key="overview" className="page-stack" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .25 }}>
+                <div className="welcome-banner">
+                  <div className="welcome-copy"><div className="eyebrow"><Sparkles size={14} /> YOUR WORKSPACE AT A GLANCE</div><h1>Good day, Admin <span>✦</span></h1><p>Here’s what’s happening across your identity workspace today.</p><div className="welcome-actions"><button className="button-primary" onClick={openAdd}><Plus size={17} /> Add employee</button><button className="button-soft" onClick={() => setTab('Analytics')}>Explore analytics <ArrowUpRight size={16} /></button></div></div>
+                  <div className="welcome-art"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="hero-shield"><ShieldCheck size={48} /></div><div className="float-chip chip-one"><Users size={15} /> Workforce</div><div className="float-chip chip-two"><Activity size={15} /> Identity health</div></div>
+                </div>
+                <div className="section-heading"><div><h2>Workspace overview</h2><p>A quick summary of your employee directory.</p></div><span className="live-pill"><i /> LIVE DATA</span></div>
+                <div className="metric-grid">
+                  {[
+                    ['Total employees', stats?.total ?? '—', 'People in your directory', Users, 'purple'],
+                    ['Active accounts', stats?.active ?? '—', 'Currently enabled', ShieldCheck, 'mint'],
+                    ['Inactive accounts', stats?.inactive ?? '—', 'May need attention', Activity, 'amber'],
+                    ['External workforce', stats?.contractors ?? '—', 'Contractors & interns', BriefcaseBusiness, 'pink']
+                  ].map(([label, value, hint, Icon, color], index) => (
+                    <motion.div className="metric-card" key={label} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * .07 }} whileHover={{ y: -4 }}>
+                      <div className="metric-top"><span>{label}</span><div className={`metric-icon ${color}`}><Icon size={19} /></div></div><strong>{value}</strong><small>{hint}</small>
+                    </motion.div>
+                  ))}
+                </div>
+                <div className="overview-lower">
+                  <div className="surface-card quick-card"><div className="card-heading"><div><h3>Quick actions</h3><p>Common tasks to keep things moving.</p></div><Sparkles size={18} /></div>
+                    <button className="quick-action" onClick={openAdd}><span className="quick-icon lavender"><Plus /></span><span><b>Add a new employee</b><small>Create a workforce identity profile</small></span><ChevronRight /></button>
+                    <button className="quick-action" onClick={exportCsv}><span className="quick-icon mint"><Download /></span><span><b>Export employee data</b><small>Download the current employee list</small></span><ChevronRight /></button>
+                    <button className="quick-action" onClick={() => setTab('Analytics')}><span className="quick-icon peach"><ChartNoAxesCombined /></span><span><b>View workforce analytics</b><small>Explore trends and account status</small></span><ChevronRight /></button>
+                  </div>
+                  <div className="surface-card health-card"><div className="card-heading"><div><h3>Identity health</h3><p>Account status snapshot</p></div><span className="health-check"><ShieldCheck size={18} /></span></div><div className="health-summary"><div className="health-ring" style={{ '--active': `${stats?.total ? (stats.active / stats.total) * 100 : 0}%` }}><div><b>{stats?.total ?? 0}</b><small>Accounts</small></div></div><div className="health-legend"><div><i className="dot-active" /><span>Active accounts</span><b>{stats?.active ?? 0}</b></div><div><i className="dot-inactive" /><span>Inactive accounts</span><b>{stats?.inactive ?? 0}</b></div></div></div><button className="text-link" onClick={() => setTab('Analytics')}>View detailed analytics <ArrowUpRight size={15} /></button></div>
+                </div>
+                <div className="surface-card recent-card"><div className="card-heading"><div><h3>Recently listed employees</h3><p>Your latest employee records.</p></div><button className="button-outline" onClick={() => setTab('Employees')}>View directory <ArrowUpRight size={15} /></button></div><EmployeeTable rows={rows.slice(0, 5)} loading={loading} error={error} onEdit={openEdit} onDelete={setDeleting} compact /></div>
+              </motion.div>
+            )}
+
+            {tab === 'Employees' && (
+              <motion.div key="employees" className="page-stack" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .25 }}>
+                <PageTitle eyebrow="PEOPLE DIRECTORY" title="Employees" subtitle="Manage employee profiles, workforce details and account status." actions={<><button className="button-outline" onClick={exportCsv}><Download size={16} /> Export CSV</button><button className="button-primary" onClick={openAdd}><Plus size={17} /> Add employee</button></>} />
+                <div className="directory-toolbar surface-card"><div className="directory-title"><div><h3>Employee directory</h3><p>{total} employee records in your workspace</p></div><span className="live-pill"><i /> SYNCED</span></div><div className="filter-row"><label className="filter-search"><Search size={16} /><input value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} placeholder="Search name, email or ID..." /></label><label className="select-wrap"><SlidersHorizontal size={15} /><select value={dep} onChange={event => { setDep(event.target.value); setPage(1); }}>{departments.map(item => <option key={item}>{item}</option>)}</select></label><label className="select-wrap"><select value={status} onChange={event => { setStatus(event.target.value); setPage(1); }}><option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select><ChevronDown size={14} /></label></div>
+                  {error ? <div className="empty-state"><Database /><b>Unable to load employees</b><span>{error}</span><button className="button-outline" onClick={load}><RefreshCw size={15} /> Try again</button></div> : <EmployeeTable rows={rows} loading={loading} error="" onEdit={openEdit} onDelete={setDeleting} />}
+                  <div className="pagination"><span>Showing <b>{total ? (page - 1) * limit + 1 : 0}–{Math.min(page * limit, total)}</b> of <b>{total}</b> employees</span><div><button disabled={page <= 1} onClick={() => setPage(value => value - 1)}><ChevronLeft size={16} /></button><span>Page <b>{page}</b> of {pages}</span><button disabled={page >= pages} onClick={() => setPage(value => value + 1)}><ChevronRight size={16} /></button></div></div>
+                </div>
+              </motion.div>
+            )}
+
+            {tab === 'Analytics' && (
+              <motion.div key="analytics" className="page-stack" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .25 }}>
+                <PageTitle eyebrow="INSIGHTS & REPORTING" title="Workforce analytics" subtitle="Understand your workforce composition and identity account health." actions={<button className="button-outline" onClick={load}><RefreshCw size={15} /> Refresh data</button>} />
+                <div className="analytics-summary">
+                  <div className="analytics-intro"><span className="analytics-icon"><ChartNoAxesCombined /></span><div><b>Workforce insights</b><small>Based on {stats?.total ?? 0} employee records in your directory</small></div></div>
+                  <div className="analytics-kpi"><span>Total workforce</span><b>{stats?.total ?? 0}</b></div><div className="analytics-kpi"><span>Active rate</span><b>{stats?.total ? `${Math.round((stats.active / stats.total) * 100)}%` : '0%'}</b></div>
+                </div>
+                <div className="analytics-grid">
+                  <div className="surface-card chart-card large-chart"><div className="card-heading"><div><h3>Employees by department</h3><p>Distribution of employee records across teams.</p></div><span className="chart-tag">DEPARTMENT</span></div><div className="chart-canvas"><ResponsiveContainer width="100%" height="100%"><BarChart data={stats?.departments || []} margin={{ top: 12, right: 8, left: -20, bottom: 4 }}><CartesianGrid stroke="var(--chart-grid)" vertical={false} strokeDasharray="4 5" /><XAxis dataKey="name" tick={{ fill: 'var(--muted)', fontSize: 12 }} axisLine={false} tickLine={false} /><YAxis allowDecimals={false} tick={{ fill: 'var(--muted)', fontSize: 11 }} axisLine={false} tickLine={false} /><Tooltip contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, color: 'var(--text)' }} /><Bar dataKey="value" radius={[7, 7, 0, 0]}>{(stats?.departments || []).map((item, index) => <Cell key={item.name} fill={palette[index % palette.length]} />)}</Bar></BarChart></ResponsiveContainer></div></div>
+                  <div className="surface-card chart-card"><div className="card-heading"><div><h3>Account status</h3><p>Active vs inactive identities.</p></div><span className="chart-tag">STATUS</span></div><div className="status-chart-wrap"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={[{ name: 'Active', value: stats?.active || 0 }, { name: 'Inactive', value: stats?.inactive || 0 }]} dataKey="value" innerRadius={67} outerRadius={91} paddingAngle={4} stroke="none">{[0, 1].map(index => <Cell key={index} fill={index === 0 ? '#36B99A' : '#F2A95B'} />)}</Pie><Tooltip contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, color: 'var(--text)' }} /></PieChart></ResponsiveContainer><div className="status-chart-center"><b>{stats?.total ?? 0}</b><small>Accounts</small></div></div><div className="chart-legend"><span><i className="dot-active" /> Active <b>{stats?.active ?? 0}</b></span><span><i className="dot-inactive" /> Inactive <b>{stats?.inactive ?? 0}</b></span></div></div>
+                  <div className="surface-card chart-card full-chart"><div className="card-heading"><div><h3>Department headcount</h3><p>Compare team sizes at a glance.</p></div><span className="chart-tag">TEAM SIZE</span></div><div className="chart-canvas short"><ResponsiveContainer width="100%" height="100%"><AreaChart data={stats?.departments || []} margin={{ top: 12, right: 12, left: -18, bottom: 0 }}><defs><linearGradient id="deptFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#7667E8" stopOpacity={.28} /><stop offset="100%" stopColor="#7667E8" stopOpacity={0} /></linearGradient></defs><CartesianGrid stroke="var(--chart-grid)" vertical={false} strokeDasharray="4 5" /><XAxis dataKey="name" tick={{ fill: 'var(--muted)', fontSize: 12 }} axisLine={false} tickLine={false} /><YAxis allowDecimals={false} tick={{ fill: 'var(--muted)', fontSize: 11 }} axisLine={false} tickLine={false} /><Tooltip contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, color: 'var(--text)' }} /><Area type="monotone" dataKey="value" stroke="#7667E8" strokeWidth={3} fill="url(#deptFill)" /></AreaChart></ResponsiveContainer></div></div>
+                </div>
+              </motion.div>
+            )}
+
+            {tab === 'Entitlements' && (
+              <motion.div key="entitlements" className="page-stack" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .25 }}>
+                <PageTitle eyebrow="ACCESS GOVERNANCE" title="Entitlements" subtitle="Application roles and access items available in your directory." />
+                <div className="surface-card entitlement-card"><div className="card-heading"><div><h3>Application entitlements</h3><p>{ents.length} access items configured</p></div><span className="live-pill"><i /> DIRECTORY DATA</span></div>{ents.length ? ents.map(item => <div className="entitlement-row" key={item.id}><span className="entitlement-icon"><KeyRound size={18} /></span><div className="entitlement-copy"><b>{item.name}</b><small>{item.description}</small></div><code>{item.id}</code><span className="type-chip">{item.type}</span></div>) : <div className="empty-state"><KeyRound /><b>No entitlements found</b><span>No access items are currently configured.</span></div>}</div>
+              </motion.div>
+            )}
+
+            {!['Overview', 'Employees', 'Analytics', 'Entitlements'].includes(tab) && (
+              <motion.div key={tab} className="page-stack" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><PageTitle eyebrow="WORKSPACE" title={tab} subtitle="This workspace section is ready for a future enhancement." /><div className="surface-card coming-soon"><span><Sparkles size={25} /></span><h2>More workspace tools are coming</h2><p>Employee management, directory insights and entitlements are available now.</p><button className="button-primary" onClick={() => setTab('Overview')}>Back to overview</button></div></motion.div>
+            )}
+          </AnimatePresence>
+          <footer className="app-footer"><span>© 2026 Northstar Identity Console</span><span><i /> All systems operational · Demo environment</span></footer>
+        </section>
+      </main>
+
+      <AnimatePresence>
+        {modal && (
+          <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={event => event.target === event.currentTarget && setModal(false)}>
+            <motion.div className="employee-modal" initial={{ y: 18, opacity: 0, scale: .98 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 12, opacity: 0, scale: .98 }}>
+              <div className="modal-header"><div><span className="modal-eyebrow">IDENTITY PROFILE</span><h2>{edit ? 'Edit employee' : 'Add employee'}</h2><p>Enter the employee details below.</p></div><button className="icon-button" onClick={() => setModal(false)}><X /></button></div>
+              <form onSubmit={save}><div className="form-section-label"><UserRound size={16} /> PERSONAL & WORK INFORMATION</div><div className="form-grid">
+                {[
+                  ['firstname', 'First name *'], ['lastname', 'Last name'], ['preferredName', 'Preferred name'], ['employeeId', 'Employee ID'], ['username', 'Username *'], ['email', 'Email address *'], ['department', 'Department *'], ['location', 'Location'], ['employeeType', 'Employment type'], ['company', 'Company'], ['status', 'Status'], ['description', 'Description']
+                ].map(([key, label]) => <label key={key}>{label}{key === 'employeeType' ? <select value={form[key]} onChange={event => setForm({ ...form, [key]: event.target.value })}>{['Employee', 'FTE', 'Contractor', 'Intern'].map(value => <option key={value}>{value}</option>)}</select> : key === 'status' ? <select value={form[key]} onChange={event => setForm({ ...form, [key]: event.target.value })}><option value="active">Active</option><option value="inactive">Inactive</option></select> : <input required={['firstname', 'username', 'email', 'department'].includes(key)} type={key === 'email' ? 'email' : 'text'} value={form[key]} onChange={event => setForm({ ...form, [key]: event.target.value })} />}</label>)}
+              </div><div className="modal-actions"><button type="button" className="button-outline" onClick={() => setModal(false)}>Cancel</button><button className="button-primary">{edit ? 'Save changes' : 'Create employee'}</button></div></form>
+            </motion.div>
+          </motion.div>
+        )}
+        {deleting && (
+          <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.div className="delete-modal" initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 10, opacity: 0 }}><div className="delete-icon"><Trash2 /></div><h2>Delete employee?</h2><p>Are you sure you want to delete <b>{deleting.firstname} {deleting.lastname}</b>? Only this employee record will be removed. This cannot be undone.</p><div className="modal-actions"><button className="button-outline" onClick={() => setDeleting(null)}>Cancel</button><button className="button-danger" onClick={remove}><Trash2 size={15} /> Delete employee</button></div></motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <AnimatePresence>{toast && <motion.div className="toast-message" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}><Check size={17} />{toast}</motion.div>}</AnimatePresence>
+    </div>
+  );
+}
+
+function PageTitle({ eyebrow, title, subtitle, actions }) {
+  return <div className="page-title-row"><div><div className="page-eyebrow">{eyebrow}</div><h1>{title}</h1><p>{subtitle}</p></div>{actions && <div className="page-title-actions">{actions}</div>}</div>;
+}
+
+function EmployeeTable({ rows, loading, error, onEdit, onDelete, compact = false }) {
+  if (loading) return <div className="empty-state"><RefreshCw className="spin-icon" /><b>Loading employees...</b></div>;
+  if (error) return <div className="empty-state"><Database /><b>Unable to load data</b><span>{error}</span></div>;
+  if (!rows.length) return <div className="empty-state"><Users /><b>No employees found</b><span>Try changing your filters or add an employee.</span></div>;
+  return <div className="table-scroll"><table className="employee-table"><thead><tr><th>EMPLOYEE</th><th>EMPLOYEE ID</th><th>DEPARTMENT</th>{!compact && <th>LOCATION</th>}<th>EMPLOYMENT</th><th>STATUS</th><th /></tr></thead><tbody>{rows.map(employee => <motion.tr layout key={employee.id}><td><div className="employee-cell"><div className="employee-initials">{`${employee.firstname?.[0] || ''}${employee.lastname?.[0] || ''}`.toUpperCase()}</div><span><b>{employee.firstname} {employee.lastname}</b><small>{employee.email}</small></span></div></td><td><code>{employee.employeeId || '—'}</code></td><td><span className="department-chip">{employee.department || 'Unassigned'}</span></td>{!compact && <td><span className="location-cell"><MapPin size={13} />{employee.location || '—'}</span></td>}<td>{employee.employeeType || '—'}</td><td><span className={`status-pill ${employee.status}`}><i />{employee.status}</span></td><td><div className="table-actions"><button title="Edit employee" onClick={() => onEdit(employee)}><Pencil size={15} /></button><button title="Delete employee" className="delete-action" onClick={() => onDelete(employee)}><Trash2 size={15} /></button></div></td></motion.tr>)}</tbody></table></div>;
+}
+
+export default App;

@@ -1,0 +1,98 @@
+{
+  "employees": [
+    {
+      "id": 1,
+      "username": "arun.kumar",
+      "employeeId": "EMP101",
+      "firstname": "Arun",
+      "lastname": "Kumar",
+      "preferredName": "Arun",
+      "email": "arun.kumar@company.com",
+      "department": "IT",
+      "location": "Chennai",
+      "employeeType": "Employee",
+      "company": "ABC Technologies",
+      "description": "Employee - IT",
+      "status": "active",
+      "applicationUser": []
+    },
+    {
+      "id": 2,
+      "username": "priya.sharma",
+      "employeeId": "EMP102",
+      "firstname": "Priya",
+      "lastname": "Sharma",
+      "preferredName": "Priya",
+      "email": "priya.sharma@company.com",
+      "department": "HR",
+      "location": "Bengaluru",
+      "employeeType": "Employee",
+      "company": "ABC Technologies",
+      "description": "Employee - HR",
+      "status": "active",
+      "applicationUser": []
+    },
+    {
+      "id": 3,
+      "username": "rahul.raj",
+      "employeeId": "EMP103",
+      "firstname": "Rahul",
+      "lastname": "Raj",
+      "preferredName": "Rahul",
+      "email": "rahul.raj@external.company.com",
+      "department": "Finance",
+      "location": "Hyderabad",
+      "employeeType": "Contractor",
+      "company": "ABC Technologies",
+      "description": "Contractor - Finance",
+      "status": "active",
+      "applicationUser": []
+    },
+    {
+      "id": 4,
+      "username": "hariharan.mani",
+      "employeeId": "CDW112",
+      "firstname": "Hari",
+      "lastname": "Haran",
+      "preferredName": "Hari",
+      "email": "hariharan.mani@cdw11.com",
+      "department": "IT",
+      "location": "Chennai",
+      "employeeType": "FTE",
+      "company": "CDW",
+      "description": "FTE-CHENNAI",
+      "status": "active",
+      "applicationUser": []
+    },
+    {
+      "id": 5,
+      "username": "vetrivel",
+      "employeeId": "EMP105",
+      "firstname": "Vetrivel",
+      "lastname": "",
+      "preferredName": "Vetrivel",
+      "email": "vetri@gmail.com",
+      "department": "Admin",
+      "location": "Chennai",
+      "employeeType": "Employee",
+      "company": "ABC Technologies",
+      "description": "Employee - Admin",
+      "status": "inactive",
+      "applicationUser": []
+    }
+  ],
+  "entitlements": [
+    {
+      "id": "ROLE004",
+      "name": "APP-D USER",
+      "description": "Access to USER",
+      "type": "ApplicationUser"
+    },
+    {
+      "id": "ROLE005",
+      "name": "APP-D ADMIN",
+      "description": "Access to ADMIN",
+      "type": "ApplicationUser"
+    }
+  ]
+}
